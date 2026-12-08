@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Practice">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Practice</title>
+<style>
+:root{color-scheme:light dark;--bg:#F2F2F7;--card:#FFFFFF;--ink:#1C1C1E;--ink2:#6C6C70;--ink3:#8E8E93;--head:#3A3A3C;--sep:#D1D1D6;--ring:#C7C7CC;--track:#E3E3E8;--fill:#F2F2F7;--seg:#E3E3E8;--segOn:#FFFFFF;--accent:#5856D6;--soft:#EEEEFB;--warn:#C45500;--warnDot:#FF9500;--bad:#D70015;--badDot:#FF3B30;--good:#248A3D;--goodDot:#34C759;--bar:rgba(249,249,251,.94);--wkend:#F7F7FB;--dim:rgba(0,0,0,.28)}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;--ink:#FFFFFF;--ink2:#98989F;--ink3:#8E8E93;--head:#EBEBF0;--sep:#38383A;--ring:#636366;--track:#3A3A3C;--fill:#2C2C2E;--seg:#2C2C2E;--segOn:#636366;--accent:#7D7AFF;--soft:#2B2A4A;--warn:#FF9F0A;--warnDot:#FF9F0A;--bad:#FF6961;--badDot:#FF453A;--good:#30D158;--goodDot:#30D158;--bar:rgba(18,18,20,.94);--wkend:#141416;--dim:rgba(0,0,0,.55)}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.screen{max-width:780px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 28px calc(env(safe-area-inset-bottom) + 112px);display:flex;flex-direction:column;gap:26px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.kicker{font-size:15px;color:var(--ink2);margin-bottom:4px}
+h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+h1.small{font-size:32px}
+.group{display:flex;flex-direction:column;gap:8px}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 20px;font-size:15px;color:var(--ink2)}
+.label b{font-weight:600;color:var(--head)}
+.label .l{display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.pad{padding:16px 20px}
+.row{position:relative;display:flex;align-items:center;gap:16px;padding:14px 20px;min-height:54px;width:100%;text-align:left;color:var(--ink)}
+.row+.row::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--sep)}
+.row.chk+.row.chk::before{left:64px}
+.row.static{cursor:default}
+.main{flex:1}
+.t1{font-size:17px}
+.t2{font-size:15px;color:var(--ink2);margin-top:2px}
+.trail{font-size:15px;color:var(--ink2);white-space:nowrap}
+.warn{color:var(--warn)!important}.bad{color:var(--bad)!important}
+.done .t1{color:var(--ink2);text-decoration:line-through}.done .t2{color:var(--ink3)}
+.muted .t1{color:var(--ink2)}
+.circle{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--ring);display:flex;align-items:center;justify-content:center}
+.circle.on{background:var(--accent);border-color:var(--accent)}
+.circle svg{display:none}.circle.on svg{display:block}
+.blank{width:28px;flex:none}
+.chev{flex:none;color:var(--ring)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:var(--seg);border-radius:10px;padding:3px}
+.seg button{min-height:36px;border-radius:8px;font-size:15px;padding:4px 6px;text-align:center}
+.seg button.on{background:var(--segOn);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.card.seg{background:var(--card);padding:6px;gap:4px;border-radius:14px}
+.card.seg button{min-height:44px;border-radius:10px;font-size:14px;color:var(--ink2)}
+.card.seg button.on{background:var(--accent);color:#fff;box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 28px;border-radius:14px;font-size:17px;font-weight:600;background:var(--seg);color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.pill{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:600;background:var(--soft);color:var(--accent);white-space:nowrap}
+.link{color:var(--accent);font-size:17px;min-height:44px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.link.sm{font-size:15px}
+.link.danger{color:var(--bad)}
+.icon-btn{width:44px;height:44px;border-radius:22px;background:var(--card);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.flabel{font-size:13px;color:var(--ink2);padding:0 4px}
+.in{width:100%;border:0;border-radius:10px;background:var(--fill);padding:11px 14px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.card .in{background:var(--fill)}
+.in:focus{box-shadow:0 0 0 2px var(--accent)}
+textarea.in{min-height:88px;resize:vertical;line-height:1.4}
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.hint{font-size:13px;color:var(--ink2);padding:0 20px}
+.progress{width:min(140px,28vw);height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:8px 0 0 auto}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.empty{padding:18px 20px;font-size:15px;color:var(--ink2)}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);display:flex;justify-content:center;gap:clamp(16px,8vw,72px);z-index:10}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink2);min-width:72px}
+.tabs button.on{color:var(--accent)}
+.wk{background:var(--card);border-radius:14px;overflow:hidden}
+.wrow{display:grid;grid-template-columns:84px repeat(3,minmax(0,1fr));align-items:stretch}
+.wrow+.wrow{border-top:.5px solid var(--sep)}
+.wrow.hd{font-size:13px;font-weight:600;color:var(--ink2)}
+.wrow.hd>div{padding:12px 8px}
+.wrow.weekend{background:var(--wkend)}
+.wrow.today{box-shadow:inset 3px 0 0 var(--accent)}
+.wday{padding:12px 6px 12px 20px}
+.wday b{display:block;font-size:17px;font-weight:600}
+.wday span{font-size:13px;color:var(--ink2)}
+.wrow.today .wday b{color:var(--accent)}
+.cell{display:flex;gap:8px;align-items:flex-start;padding:10px 8px;margin:4px;border-radius:8px;font-size:15px;text-align:left;color:var(--ink)}
+.cell.edit{background:var(--fill)}
+.cell .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cell.muted .tx{color:var(--ink2)}
+.cell.isdone .tx{color:var(--ink2)}
+.cell.missed .tx{color:var(--warn)}
+.ic{width:18px;height:18px;flex:none;margin-top:1px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.steps i{height:4px;border-radius:2px;background:var(--sep)}
+.steps i.on{background:var(--accent)}
+.actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 16px;border-radius:20px;background:var(--seg);font-size:15px}
+.chip.on{background:var(--accent);color:#fff;font-weight:600}
+.tempo{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:15px}
+.tempo .bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.tempo .bar i{display:block;height:100%;border-radius:4px;background:var(--accent);opacity:.45}
+.tempo.last .bar i{opacity:1}
+.tempo .d{color:var(--ink2)}.tempo .v{text-align:right}
+.scrim{position:fixed;inset:0;background:var(--dim);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+.sheet{width:min(640px,100%);max-height:calc(100dvh - 48px);background:var(--bg);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.sheet-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;height:56px;border-bottom:.5px solid var(--sep);background:var(--bar);flex:none}
+.sheet-h .title{font-size:17px;font-weight:600;text-align:center}
+.sheet-h .r{justify-self:end;font-weight:600}
+.sheet-b{overflow:auto;-webkit-overflow-scrolling:touch;padding:22px;display:flex;flex-direction:column;gap:20px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}
+.x{width:44px;height:44px;border-radius:22px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.inline{display:flex;gap:10px;align-items:center}
+.stepper{display:flex;background:var(--seg);border-radius:8px;overflow:hidden}
+.stepper button{width:44px;height:34px;font-size:20px}
+.stepper button+button{border-left:.5px solid var(--ring)}
+.big{font-size:20px;font-weight:600}
+@media (max-width:600px){.screen{padding-left:16px;padding-right:16px}h1{font-size:34px}.wrow{grid-template-columns:52px repeat(3,minmax(0,1fr))}.wday{padding-left:12px}.cell{font-size:13px}.trow{grid-template-columns:minmax(0,1fr) 92px 44px}}
+@media (prefers-reduced-motion:no-preference){.scrim{animation:fade .16s ease-out}}
+@keyframes fade{from{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"><div class="screen"><h1>Practice</h1></div></div>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<div id="sheet"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+{
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>parse(s).getDay();
+const between=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const qs=new URLSearchParams(location.search);
+const today=()=>qs.get('date')||iso(new Date());
+const fmtS=s=>{const d=parse(s);return `${d.getDate()} ${MON[d.getMonth()]}`};
+const fmtL=s=>{const d=parse(s);return `${DAYL[d.getDay()]}, ${d.getDate()} ${MONL[d.getMonth()]}`};
+const fmtW=ws=>`${DAY[dow(ws)]} ${fmtS(ws)} – ${DAY[dow(addDays(ws,6))]} ${fmtS(addDays(ws,6))}`;
+const STAGES=['Notes','Slow & secure','Up to tempo','Memorised','Performance-ready'];
+const STAGE_SHORT=['Notes','Slow & secure','Up to tempo','Memorised','Performance'];
+const PRIO={focus:'Focus',maintain:'Maintain',dormant:'Dormant'};
+const CAT={technique:'Technique',solo:'Solo',chamber:'Chamber music'};
+const CHECK='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.2l2.6 2.6L11 4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV='<svg class="chev" width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const X='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PLUS='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const icDone='<svg class="ic" viewBox="0 0 18 18" aria-label="Done"><circle cx="9" cy="9" r="9" fill="var(--accent)"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const icOpen='<svg class="ic" viewBox="0 0 18 18" aria-label="Not done yet"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--ring)" stroke-width="1.6"/></svg>';
+const icMiss='<svg class="ic" viewBox="0 0 18 18" aria-label="Missed"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--warn)" stroke-width="1.6"/><path d="M6 6l6 6M12 6l-6 6" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const icNone='<span class="ic" aria-hidden="true"></span>';
+
+/* ---------- storage ---------- */
+let dbh=null;
+const idb=()=>dbh||(dbh=new Promise((res,rej)=>{const r=indexedDB.open('practice-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function load(){
+  let a=null,b=null;
+  try{const db=await idb();a=await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){}
+  try{const l=localStorage.getItem('practice-state');if(l)b=JSON.parse(l)}catch(e){}
+  if(a&&b)return (b.savedAt||0)>(a.savedAt||0)?b:a;
+  return a||b||null;
+}
+let pending=false;
+function save(){if(pending)return;pending=true;queueMicrotask(flush)}
+async function flush(){
+  pending=false;S.savedAt=Date.now();const json=JSON.stringify(S);
+  try{localStorage.setItem('practice-state',json)}catch(e){}
+  try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.parse(json),'state');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+addEventListener('pagehide',()=>flush());
+
+/* ---------- state ---------- */
+const DEFAULT=()=>({version:1,pieces:[],weeks:{},lastBackup:null,
+  settings:{lessonDay:3,warnDays:7,satLabel:'Counterpoint',chamberDays:[],
+    sessions:[{label:'Technique',main:'auto',mainMin:40,maintMin:20},{label:'Bach',main:'auto',mainMin:40,maintMin:20},{label:'Beethoven',main:'auto',mainMin:60,maintMin:0}]}});
+let S=DEFAULT();
+const UI={tab:'today',piece:null,weekOff:0,plan:null,passage:null};
+function migrate(s){const d=DEFAULT();s=Object.assign(d,s);s.settings=Object.assign(DEFAULT().settings,s.settings||{});
+  s.pieces.forEach(p=>{p.sections=p.sections||[];p.spots=p.spots||[];p.tempo=p.tempo||[];p.notes=p.notes||[];p.stage=p.stage||1;p.rot=p.rot||0});return s}
+const getP=id=>S.pieces.find(p=>p.id===id);
+const pname=p=>p?(p.composer?`${p.composer} · ${p.title}`:p.title):'Removed piece';
+const pshort=p=>{if(!p)return 'Removed';if(!p.composer)return p.title;const last=p.composer.split(' ').pop();return S.pieces.filter(x=>x.composer===p.composer).length>1?p.title:last};
+const warnOf=p=>p.warn||S.settings.warnDays;
+const sinceOf=p=>between(p.lastPlayed||p.createdOn||today(),today());
+const sinceTxt=p=>{if(!p.lastPlayed)return 'Not yet';const n=sinceOf(p);return n<=0?'Today':n===1?'Yesterday':`${n} days`};
+const overdue=p=>p.priority!=='dormant'&&sinceOf(p)>=warnOf(p);
+function weekStartOf(s){let d=s;for(let i=0;i<7&&dow(d)!==S.settings.lessonDay;i++)d=addDays(d,-1);return d}
+function planTarget(){const t=today();if(dow(t)===S.settings.lessonDay)return t;let d=addDays(t,1);while(dow(d)!==S.settings.lessonDay)d=addDays(d,1);return d}
+
+/* ---------- plan generation ---------- */
+const T=(type,pieceId=null,text=null,minutes=0,x={})=>Object.assign({id:uid(),type,pieceId,text,minutes,done:false},x);
+const CHECKABLE=t=>['main','maint','chamber'].includes(t.type);
+function mains(){
+  const focus=S.pieces.filter(p=>p.priority==='focus'&&p.category!=='chamber').sort((a,b)=>(a.category==='technique'?0:1)-(b.category==='technique'?0:1)||(a.created||0)-(b.created||0));
+  const fixed=new Set(S.settings.sessions.map(s=>s.main).filter(id=>id&&id!=='auto'&&id!=='none'&&getP(id)));
+  const pool=focus.filter(p=>!fixed.has(p.id));
+  return S.settings.sessions.map(s=>{if(s.main==='none')return null;if(s.main&&s.main!=='auto'&&getP(s.main))return s.main;const p=pool.shift();return p?p.id:null});
+}
+function generateWeek(ws){
+  const st=S.settings,sess=st.sessions,m=mains();
+  const maint=S.pieces.filter(p=>p.priority==='maintain'&&p.category!=='chamber');
+  const sim={};maint.forEach(p=>sim[p.id]={last:p.lastPlayed||p.createdOn||'0000-00-00',rot:p.rot||0,uses:0});
+  const nextMaint=(date,minutes,full)=>{
+    if(!maint.length)return null;
+    const p=[...maint].sort((a,b)=>{const x=sim[a.id],y=sim[b.id];return x.last<y.last?-1:x.last>y.last?1:x.uses-y.uses})[0];
+    const s=sim[p.id];let secIdx=null,text=full?'Full run-through':'Play-through';
+    if(!full&&p.sections.length){secIdx=s.rot%p.sections.length;text=p.sections[secIdx].name;s.rot++}
+    s.last=date;s.uses++;return T('maint',p.id,text,minutes,{secIdx});
+  };
+  const chamber=S.pieces.filter(p=>p.category==='chamber'&&p.priority!=='dormant');
+  const days=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i),w=dow(d);let sessions;
+    if(w===6){
+      const s1=st.satLabel?[T('fixed',null,st.satLabel)]:[nextMaint(d,60,false)||T('free')];
+      const s3=st.chamberDays.includes(6)&&chamber.length?chamber.map(c=>T('chamber',c.id,null,Math.round(60/chamber.length))):[T('free')];
+      sessions=[s1,[T('makeup')],s3];
+    }else if(w===0){
+      const mt=nextMaint(d,60,true);sessions=[[mt||T('free')],[T('free')],[T('free')]];
+    }else{
+      let chamberUsed=!(st.chamberDays.includes(w)&&chamber.length);
+      sessions=sess.map((s,k)=>{
+        const arr=[];
+        if(m[k])arr.push(T('main',m[k],null,s.mainMin));
+        if(s.maintMin>0){
+          if(!chamberUsed){chamber.forEach(c=>arr.push(T('chamber',c.id,null,s.maintMin)));chamberUsed=true}
+          else{const mt=nextMaint(d,s.maintMin,false);if(mt)arr.push(mt)}
+        }
+        return arr.length?arr:[T('free')];
+      });
+      if(w===st.lessonDay)sessions[2]=[T('lesson')];
+    }
+    days.push({date:d,sessions});
+  }
+  return days;
+}
+function ensureWeek(ws){if(!S.weeks[ws]){S.weeks[ws]={start:ws,days:generateWeek(ws),goals:[],saved:false};save()}return S.weeks[ws]}
+function refreshAuto(){
+  const t=today(),cur=weekStartOf(t);
+  [cur,addDays(cur,7)].forEach(ws=>{const w=S.weeks[ws];if(!w||w.saved)return;const g=generateWeek(ws);
+    w.days.forEach((d,i)=>{if(d.date>=t&&!d.edited&&!d.sessions.flat().some(x=>x.done))w.days[i]=g[i]})});
+}
+function findTask(ws,date,si,tid){const w=S.weeks[ws];const day=w&&w.days.find(d=>d.date===date);const t=day&&day.sessions[si].find(x=>x.id===tid);return t}
+function taskLabel(t){
+  const p=t.pieceId&&getP(t.pieceId);
+  switch(t.type){
+    case 'main':return{title:pname(p),sub:t.text||p?.nextTask||'No next task yet'};
+    case 'chamber':return{title:pname(p),sub:t.text||p?.nextTask||'Rehearsal prep'};
+    case 'maint':return{title:pname(p),sub:'Maintenance · '+(t.text||'Play-through')};
+    case 'fixed':return{title:t.text||'Session',sub:''};
+    case 'lesson':return{title:'Lesson',sub:''};
+    case 'makeup':return{title:'Make-up',sub:''};
+    default:return{title:t.text||'Free',sub:''};
+  }
+}
+function cellText(t){
+  const p=t.pieceId&&getP(t.pieceId);
+  switch(t.type){
+    case 'main':return t.text||p?.nextTask||pshort(p);
+    case 'chamber':return pshort(p)+(t.text?': '+t.text:' rehearsal');
+    case 'maint':return pshort(p)+(t.text&&t.text!=='Play-through'?' '+t.text:'');
+    case 'fixed':return t.text||'Session';
+    case 'lesson':return 'Lesson';
+    case 'makeup':return 'Make-up';
+    default:return t.text||'Free';
+  }
+}
+function missedIn(ws,before){const w=S.weeks[ws];if(!w)return[];const by={};
+  w.days.forEach(d=>{if(d.date>=before)return;d.sessions.forEach((s,si)=>s.forEach(t=>{
+    if(!(t.type==='main'||t.type==='chamber'))return;
+    if(t.madeUp===today()){by[t.pieceId]={d,si,t};return}
+    if(!t.done&&!(by[t.pieceId]&&by[t.pieceId].t.madeUp===today()))by[t.pieceId]={d,si,t}}))});
+  const done=new Set();w.days.forEach(d=>{if(d.date>=before)return;d.sessions.flat().forEach(t=>{if(t.done&&t.madeUp!==today()&&by[t.pieceId]&&by[t.pieceId].d.date<d.date)done.add(t.pieceId)})});
+  return Object.values(by).filter(x=>!done.has(x.t.pieceId))}
+
+/* ---------- actions on data ---------- */
+function setDone(t,on){
+  const p=t.pieceId&&getP(t.pieceId),day=today();
+  t.done=on;
+  if(on){t.doneOn=day;if(p){if(!p.lastPlayed||p.lastPlayed<day)p.lastPlayed=day;if(t.type==='maint'&&t.secIdx!=null&&p.sections.length)p.rot=(t.secIdx+1)%p.sections.length}}
+  else{delete t.doneOn;delete t.madeUp}
+}
+function commit(){save();render()}
+
+/* ---------- rendering ---------- */
+const app=document.getElementById('app'),tabs=document.getElementById('tabs');
+function render(){
+  const v=UI.tab;
+  app.innerHTML='<main class="screen">'+(v==='today'?vToday():v==='rep'?(UI.piece&&getP(UI.piece)?vPiece(getP(UI.piece)):vRep()):v==='week'?vWeek():vPlan())+'</main>';
+  const tb=[['today','Today','<circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 13.2l3 3 6-6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
+    ['rep','Repertoire','<path d="M5 7h16M5 13h16M5 19h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
+    ['week','Week','<rect x="4" y="5.5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10.5h18M9 3.5v4M17 3.5v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
+    ['plan','Plan','<path d="M7 4.5h12a1.5 1.5 0 0 1 1.5 1.5v15.5L13 17.5l-7.5 4V6A1.5 1.5 0 0 1 7 4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>']];
+  tabs.innerHTML=tb.map(([k,l,svg])=>`<button data-act="tab" data-k="${k}" class="${v===k?'on':''}" ${v===k?'aria-current="page"':''}><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">${svg}</svg>${l}</button>`).join('');
+}
+function head(kicker,title,right=''){return `<div class="head"><div><div class="kicker">${kicker}</div><h1>${title}</h1></div>${right}</div>`}
+function progress(done,total,label){const pct=total?Math.round(done/total*100):0;return `<div style="text-align:right"><div class="kicker" style="margin:0">${label}</div><div class="progress"><i style="width:${pct}%"></i></div></div>`}
+
+/* Today */
+function vToday(){
+  const t=today(),ws=weekStartOf(t),w=ensureWeek(ws),day=w.days.find(d=>d.date===t);
+  if(!S.pieces.length)return head(fmtL(t),'Today',`<button class="icon-btn" data-act="settings" aria-label="Settings">${GEAR}</button>`)+
+    `<div class="card pad stack"><div class="big">Start by adding your pieces</div><div class="t2">Add your technique, solo and chamber pieces with a priority. The app then fills your three daily sessions.</div><div><button class="btn primary" data-act="newPiece">Add a piece</button></div></div>`;
+  let done=0,total=0;
+  const sessHTML=day.sessions.map((tasks,si)=>{
+    const s=S.settings.sessions[si];const mins=tasks.reduce((a,x)=>a+(x.minutes||0),0);
+    let rows='';
+    tasks.forEach(x=>{
+      if(x.type==='makeup'){
+        const miss=missedIn(ws,t);
+        if(!miss.length)rows+=`<div class="row static muted"><span class="blank"></span><div class="main"><div class="t1">Make-up</div><div class="t2">Nothing missed this week. Use it for a recorded run-through.</div></div></div>`;
+        miss.forEach(({d,si:osi,t:o})=>{total++;if(o.done)done++;const L=taskLabel(o);
+          rows+=taskRow(o,ws,d.date,osi,L.title,`Make-up from ${DAY[dow(d.date)]} · ${L.sub}`)});
+        return;
+      }
+      if(CHECKABLE(x)){total++;if(x.done)done++;const L=taskLabel(x);const p=getP(x.pieceId);
+        rows+=taskRow(x,ws,t,si,L.title,`${x.minutes?x.minutes+' min · ':''}${L.sub}`,x.type==='maint'&&p?sinceTxt(p):'',p&&overdue(p)&&!x.done)}
+      else{const L=taskLabel(x);rows+=`<div class="row static muted" role="button" tabindex="0" data-act="editSession" data-src="week" data-ws="${ws}" data-date="${t}" data-s="${si}"><span class="blank"></span><div class="main"><div class="t1">${esc(L.title)}</div></div></div>`}
+    });
+    return `<div class="group"><div class="label"><b>Session ${si+1} · ${esc(s.label)}</b><span>${mins?mins+' min':''}</span></div><div class="card">${rows}</div></div>`;
+  }).join('');
+  const scheduled=new Set(day.sessions.flat().map(x=>x.pieceId));
+  const att=S.pieces.filter(p=>overdue(p)&&!scheduled.has(p.id)&&p.category!=='chamber').sort((a,b)=>sinceOf(b)-sinceOf(a));
+  const bk=S.lastBackup?between(S.lastBackup,t):null;
+  let attHTML=att.map(p=>`<div class="row static"><span class="dot" style="background:${sinceOf(p)>=2*warnOf(p)?'var(--badDot)':'var(--warnDot)'};width:10px;height:10px"></span><div class="main t1">${esc(pname(p))} ${p.lastPlayed?`hasn't been played in ${sinceOf(p)} days.`:`hasn't been played yet.`}</div><button class="link" data-act="addToday" data-id="${p.id}">Add to today</button></div>`).join('');
+  if(bk===null||bk>=14)attHTML+=`<div class="row static"><span class="dot" style="background:var(--ink3);width:10px;height:10px"></span><div class="main t1">${bk===null?'Your data has never been backed up.':`Last backup ${bk} days ago.`}</div><button class="link" data-act="settings">Back up</button></div>`;
+  return head(`${fmtL(t)} · Week ${fmtS(ws)} – ${fmtS(addDays(ws,6))}`,'Today',`<div class="inline">${progress(done,total,`${done} of ${total} done`)}<button class="icon-btn" data-act="settings" aria-label="Settings">${GEAR}</button></div>`)+
+    (!w.saved?`<div class="card row static"><div class="main"><div class="t1">This week is a suggestion</div><div class="t2">Plan it after your lesson to set concrete tasks.</div></div><button class="pill" data-act="startPlan">Plan</button></div>`:'')+
+    sessHTML+(attHTML?`<div class="group"><div class="label"><b>Needs attention</b></div><div class="card">${attHTML}</div></div>`:'');
+}
+function taskRow(x,ws,date,si,title,sub,trail='',warn=false){
+  return `<div class="row chk ${x.done?'done':''}" role="button" tabindex="0" data-act="openTask" data-ws="${ws}" data-date="${date}" data-s="${si}" data-t="${x.id}">
+  <button class="circle ${x.done?'on':''}" data-act="toggle" data-ws="${ws}" data-date="${date}" data-s="${si}" data-t="${x.id}" aria-label="${x.done?'Mark as not done':'Mark as done'}" aria-pressed="${x.done}">${CHECK}</button>
+  <div class="main"><div class="t1">${esc(title)}</div>${sub?`<div class="t2">${esc(sub)}</div>`:''}</div>${trail?`<span class="trail ${warn?'warn':''}">${esc(trail)}</span>`:''}</div>`;
+}
+
+/* Repertoire */
+function vRep(){
+  const ps=S.pieces,od=ps.filter(p=>overdue(p)).length;
+  const groups=[['Focus','var(--accent)',p=>p.priority==='focus'&&p.category!=='chamber'],['Maintain','#8E8CE0',p=>p.priority==='maintain'&&p.category!=='chamber'],['Chamber music','#34A0A4',p=>p.category==='chamber'&&p.priority!=='dormant'],['Dormant','var(--ink3)',p=>p.priority==='dormant']];
+  const body=groups.map(([name,col,f])=>{const list=ps.filter(f);
+    const rows=list.length?list.map(p=>{const sub=p.priority==='dormant'?'Parked':p.priority==='maintain'&&p.category!=='chamber'?('Next in rotation: '+(p.sections.length?p.sections[p.rot%p.sections.length].name:'Play-through')):`${p.category==='technique'?'Technique':'Stage '+p.stage+' of 5'} · Next: ${p.nextTask||'not set'}`;
+      const n=sinceOf(p),warn=overdue(p)?(n>=2*warnOf(p)?'bad':'warn'):'';
+      return `<button class="row" data-act="openPiece" data-id="${p.id}"><div class="main"><div class="t1">${esc(pname(p))}</div><div class="t2">${esc(sub)}</div></div><span class="trail ${warn}">${esc(sinceTxt(p))}</span>${CHEV}</button>`}).join(''):`<div class="empty">${name==='Dormant'?'Pieces you park here stay out of the rotation until you bring them back.':'No pieces yet.'}</div>`;
+    return `<div class="group"><div class="label"><span class="l"><span class="dot" style="background:${col}"></span><b>${name}</b></span></div><div class="card">${rows}</div></div>`}).join('');
+  return head(`${ps.length} piece${ps.length===1?'':'s'}${od?` · ${od} overdue`:''}`,'Repertoire',`<button class="icon-btn" data-act="newPiece" aria-label="Add piece">${PLUS}</button>`)+body;
+}
+
+/* Piece detail */
+function vPiece(p){
+  const spots=p.spots.map(s=>{const col=s.status==='solved'?'var(--goodDot)':s.status==='working'?'var(--warnDot)':'var(--badDot)';
+    return `<button class="row ${s.status==='solved'?'muted':''}" data-act="editSpot" data-id="${p.id}" data-s="${s.id}"><span class="dot" style="background:${col};width:10px;height:10px"></span><div class="main"><div class="t1">${esc(s.bars?s.bars+' · ':'')}${esc(s.problem)}</div>${s.strategy?`<div class="t2">${esc(s.strategy)}</div>`:''}</div><span class="trail">${s.status==='solved'?'Solved':s.status==='working'?'Working':'New'}</span></button>`}).join('')||'<div class="empty">No trouble spots yet.</div>';
+  const passages=[...new Set(p.tempo.slice().reverse().map(x=>x.passage))];
+  const cur=UI.passage&&passages.includes(UI.passage)?UI.passage:passages[0];
+  const entries=p.tempo.filter(x=>x.passage===cur).slice(-6);
+  const max=Math.max(p.target||0,...entries.map(e=>e.bpm),1);
+  const tempo=entries.length?entries.map((e,i)=>`<div class="tempo ${i===entries.length-1?'last':''}"><span class="d">${fmtS(e.date)}</span><div class="bar"><i style="width:${Math.round(e.bpm/max*100)}%"></i></div><span class="v">${e.bpm}</span></div>`).join('')+(passages.length>1?`<div class="chips">${passages.map(x=>`<button class="chip ${x===cur?'on':''}" data-act="passage" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):'<div class="t2" style="margin:0">No tempos logged yet.</div>';
+  const notes=p.notes.slice().reverse().map(n=>`<div class="row static"><div class="main"><div class="t2" style="margin:0 0 2px">${fmtS(n.date)}</div><div class="t1" style="line-height:1.4">${esc(n.text)}</div></div><button class="x" data-act="delNote" data-id="${p.id}" data-n="${n.id}" aria-label="Delete note">${X}</button></div>`).join('')||'<div class="empty">No notes yet.</div>';
+  const secs=p.sections.length?`<div class="group"><div class="label"><b>Sections</b><span>${p.priority==='maintain'?'Rotation order':''}</span></div><div class="card">${p.sections.map((s,i)=>`<div class="row static"><div class="main t1">${esc(s.name)}</div>${p.priority==='maintain'&&i===p.rot%p.sections.length?'<span class="trail" style="color:var(--accent)">Next</span>':''}</div>`).join('')}</div></div>`:'';
+  return `<div class="head" style="align-items:center"><button class="link" data-act="back"><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2.5 9 9 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Repertoire</button><button class="link" data-act="editPiece" data-id="${p.id}">Edit</button></div>
+  <div><h1 class="small">${esc(pname(p))}</h1><div class="kicker" style="margin-top:6px">${PRIO[p.priority]} · ${CAT[p.category]} · ${p.lastPlayed?'Last practised '+sinceTxt(p).toLowerCase():'Not practised yet'}${p.deadline?` · Deadline ${fmtS(p.deadline)}`:''}</div></div>
+  <div class="group"><div class="label"><b>Next task</b></div><div class="card row static"><div class="main"><div class="big">${esc(p.nextTask||'No next task yet')}</div></div><button class="pill" data-act="changeNext" data-id="${p.id}">Change</button></div></div>
+  ${p.category!=='technique'?`<div class="group"><div class="label"><b>Stage</b><span>${p.stage} of 5 · ${STAGES[p.stage-1]}</span></div><div class="card seg">${STAGE_SHORT.map((s,i)=>`<button class="${p.stage===i+1?'on':''}" data-act="stage" data-id="${p.id}" data-v="${i+1}" aria-pressed="${p.stage===i+1}">${s}</button>`).join('')}</div></div>`:''}
+  ${secs}
+  <div class="group"><div class="label"><b>Trouble spots</b><button class="link sm" data-act="editSpot" data-id="${p.id}">Add</button></div><div class="card">${spots}</div></div>
+  <div class="group"><div class="label"><b>Tempo${cur?' · '+esc(cur):''}</b><span class="inline">${p.target?`Target ♩ = ${p.target}`:''}<button class="link sm" data-act="addTempo" data-id="${p.id}" data-v="${esc(cur||'')}">Log</button></span></div><div class="card pad stack">${tempo}</div></div>
+  <div class="group"><div class="label"><b>Notes</b><button class="link sm" data-act="addNote" data-id="${p.id}">Add</button></div><div class="card">${notes}</div></div>`;
+}
+
+/* Week grid */
+function grid(days,src,ws){
+  const t=today();
+  const hd=`<div class="wrow hd"><div></div>${S.settings.sessions.map((s,i)=>`<div>Session ${i+1} · ${esc(s.label)}</div>`).join('')}</div>`;
+  const rows=days.map(d=>{const w=dow(d.date);
+    const cls=[w===0||w===6?'weekend':'',d.date===t?'today':''].join(' ');
+    const sub=d.date===t?'Today':w===S.settings.lessonDay?'Lesson':w===0||w===6?'Buffer':fmtS(d.date);
+    const cells=d.sessions.map((tasks,si)=>{
+      const ck=tasks.filter(CHECKABLE);let ic=icNone,c='';
+      if(src==='draft'){c='edit'}
+      else if(ck.length){const all=ck.every(x=>x.done);if(all){ic=icDone;c='isdone'}else if(d.date<t){const made=ck.filter(x=>!x.done).length===0;ic=icMiss;c='missed'}else ic=icOpen}
+      else c='muted';
+      let txt=tasks.map(cellText).join(' · ');
+      if(c==='missed')txt+=' · Missed';
+      if(src!=='draft'&&ck.length&&ck.every(x=>x.done)&&ck.some(x=>x.madeUp))txt+=' · Made up';
+      if(tasks.every(x=>!CHECKABLE(x))&&src!=='draft')c='muted';
+      return `<button class="cell ${c}" data-act="editSession" data-src="${src}" data-ws="${ws}" data-date="${d.date}" data-s="${si}">${src==='draft'?'':ic}<span class="tx">${esc(txt)}</span></button>`}).join('');
+    return `<div class="wrow ${cls}"><div class="wday"><b>${DAY[w]}</b><span>${sub}</span></div>${cells}</div>`}).join('');
+  return `<div class="wk">${hd}${rows}</div>`;
+}
+function vWeek(){
+  const t=today(),ws=addDays(weekStartOf(t),UI.weekOff*7),w=ensureWeek(ws);
+  const ck=w.days.flatMap(d=>d.sessions.map(s=>s.filter(CHECKABLE))).filter(a=>a.length);
+  const done=ck.filter(a=>a.every(x=>x.done)).length;
+  const goals=w.goals.map(g=>`<div class="row chk ${g.done?'done':''}"><button class="circle ${g.done?'on':''}" data-act="goal" data-ws="${ws}" data-g="${g.id}" aria-label="${g.done?'Mark goal as not done':'Mark goal as done'}" aria-pressed="${g.done}">${CHECK}</button><div class="main t1">${esc(g.text)}</div><button class="x" data-act="delGoal" data-ws="${ws}" data-g="${g.id}" aria-label="Delete goal">${X}</button></div>`).join('');
+  return head(`${fmtW(ws)} · ${w.saved?'Planned':'Suggested'}`,'Week',UI.weekOff===0?progress(done,ck.length,`${done} of ${ck.length} sessions`):'')+
+  `<div class="seg" style="max-width:360px"><button class="${UI.weekOff===0?'on':''}" data-act="weekOff" data-v="0">This week</button><button class="${UI.weekOff===1?'on':''}" data-act="weekOff" data-v="1">Next week</button></div>`+
+  grid(w.days,'week',ws)+`<div class="hint">Tap any session to change it.</div>`+
+  `<div class="group"><div class="label"><b>Goals this week</b></div><div class="card">${goals}<div class="row static"><input class="in" id="goalIn" placeholder="Add a goal" aria-label="New goal"><button class="pill" data-act="addGoal" data-ws="${ws}">Add</button></div></div></div>`+
+  (!(S.weeks[planTarget()]&&S.weeks[planTarget()].saved)?`<div><button class="btn primary" data-act="startPlan">Plan next week</button></div>`:'');
+}
+
+/* Plan */
+function vPlan(){
+  if(UI.plan)return vWizard();
+  const tgt=planTarget(),w=S.weeks[tgt],cur=weekStartOf(today()),cw=S.weeks[cur];
+  let stats='';
+  if(cw){const ck=cw.days.filter(d=>d.date<=today()).flatMap(d=>d.sessions.flat().filter(CHECKABLE));const dn=ck.filter(x=>x.done).length;const ms=cw.days.filter(d=>d.date<today()).flatMap(d=>d.sessions.flat().filter(x=>CHECKABLE(x)&&!x.done)).length;
+    stats=`<div class="group"><div class="label"><b>This week so far</b><span>${fmtW(cur)}</span></div><div class="card"><div class="row static"><div class="main t1">Tasks done</div><span class="trail">${dn} of ${ck.length}</span></div><div class="row static"><div class="main t1">Missed, still to make up</div><span class="trail ${ms?'warn':''}">${ms}</span></div><div class="row static"><div class="main t1">Overdue pieces</div><span class="trail">${S.pieces.filter(overdue).length}</span></div></div></div>`}
+  return head('After your lesson','Plan')+
+  `<div class="card pad stack"><div class="t2" style="margin:0">${tgt===today()?'This lesson-week':'Next lesson-week'}</div><div class="big">${fmtW(tgt)}</div><div class="t2">${w&&w.saved?'Planned. You can plan it again to change it.':'Not planned yet. It takes about five minutes.'}</div><div><button class="btn primary" data-act="startPlan">${w&&w.saved?'Plan again':'Plan next week'}</button></div></div>`+
+  stats+`<div class="group"><div class="label"><b>Settings and backup</b></div><div class="card"><button class="row" data-act="settings"><div class="main t1">Sessions, lesson day and backup</div>${CHEV}</button></div></div>`;
+}
+const STEPN=['Lesson feedback','Priorities','Next tasks','Overdue pieces','Chamber music','Day by day'];
+function vWizard(){
+  const P=UI.plan,st=P.step;
+  const stepsBar=`<div class="steps" aria-label="Step ${st} of 6">${STEPN.map((_,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</div>`;
+  const focus=S.pieces.filter(p=>p.priority==='focus');
+  let body='';
+  if(st===1){
+    const rw=P.reviewWeek,w=S.weeks[rw];let stat='';
+    if(w){const ck=w.days.flatMap(d=>d.sessions.flat().filter(CHECKABLE));stat=`${ck.filter(x=>x.done).length} of ${ck.length} tasks done`}
+    body=`<div class="group"><div class="label"><b>How did the week go?</b><span>${stat}</span></div><div class="card pad"><textarea class="in" data-bind="review" placeholder="Optional">${esc(P.review)}</textarea></div></div>`+
+    `<div class="group"><div class="label"><b>What did your teacher say?</b><span>Saved to each piece's notes</span></div><div class="card pad stack">${(focus.length?focus:S.pieces.filter(p=>p.priority!=='dormant')).map(p=>`<div class="field"><label for="fb-${p.id}">${esc(pname(p))}</label><textarea class="in" id="fb-${p.id}" data-bind="fb.${p.id}" style="min-height:64px">${esc(P.fb[p.id]||'')}</textarea></div>`).join('')||'<div class="t2">Add pieces first.</div>'}</div></div>`;
+  }else if(st===2){
+    body=`<div class="group"><div class="label"><b>Priorities</b><span>Focus: daily · Maintain: rotation · Dormant: parked</span></div><div class="card">${S.pieces.map(p=>`<div class="row static" style="flex-wrap:wrap"><div class="main t1" style="min-width:200px">${esc(pname(p))}</div><div class="seg" style="width:300px">${['focus','maintain','dormant'].map(k=>`<button class="${p.priority===k?'on':''}" data-act="prio" data-id="${p.id}" data-v="${k}">${PRIO[k]}</button>`).join('')}</div></div>`).join('')||'<div class="empty">No pieces yet.</div>'}</div></div>`;
+  }else if(st===3){
+    const list=S.pieces.filter(p=>p.priority==='focus'&&p.category!=='chamber');
+    body=`<div class="group"><div class="label"><b>Next tasks</b><span>One concrete task per Focus piece</span></div><div class="card pad stack">${list.map(p=>`<div class="field"><label for="nx-${p.id}">${esc(pname(p))}</label><input class="in" id="nx-${p.id}" data-bind="next.${p.id}" value="${esc(P.next[p.id]??p.nextTask??'')}" placeholder="Bars, problem, tempo">${p.nextTask?`<div class="hint" style="padding:0 4px">Last week: ${esc(p.nextTask)}</div>`:''}</div>`).join('')||'<div class="t2">No Focus pieces. Set some in step 2.</div>'}</div></div>`;
+  }else if(st===4){
+    const list=S.pieces.filter(p=>p.priority==='maintain'&&p.category!=='chamber').sort((a,b)=>sinceOf(b)-sinceOf(a));
+    body=`<div class="group"><div class="label"><b>Maintenance rotation</b><span>Most overdue pieces come first</span></div><div class="card">${list.map(p=>`<div class="row static" style="flex-wrap:wrap"><div class="main" style="min-width:200px"><div class="t1">${esc(pname(p))}</div><div class="t2 ${overdue(p)?'warn':''}">Last played: ${esc(sinceTxt(p).toLowerCase())}</div></div><div class="seg" style="width:240px"><button class="on">Keep</button><button data-act="prio" data-id="${p.id}" data-v="dormant">Make dormant</button></div></div>`).join('')||'<div class="empty">No pieces in Maintain.</div>'}</div></div>`;
+  }else if(st===5){
+    const list=S.pieces.filter(p=>p.category==='chamber'&&p.priority!=='dormant');
+    const order=[S.settings.lessonDay,...[0,1,2,3,4,5,6].map(i=>(S.settings.lessonDay+1+i)%7)].slice(0,7);
+    body=`<div class="group"><div class="label"><b>Chamber music days</b><span>Uses the maintenance time on those days</span></div><div class="card pad stack"><div class="chips">${order.map(d=>`<button class="chip ${P.cdays.includes(d)?'on':''}" data-act="cday" data-v="${d}" aria-pressed="${P.cdays.includes(d)}">${DAY[d]}</button>`).join('')}</div>${list.length?'':'<div class="t2">No chamber pieces yet. Add one with the category Chamber music.</div>'}</div></div>`+
+    (list.length?`<div class="group"><div class="label"><b>Next tasks</b><span>From your last rehearsal</span></div><div class="card pad stack">${list.map(p=>`<div class="field"><label for="cn-${p.id}">${esc(pname(p))}</label><input class="in" id="cn-${p.id}" data-bind="next.${p.id}" value="${esc(P.next[p.id]??p.nextTask??'')}" placeholder="What to prepare"></div>`).join('')}</div></div>`:'');
+  }else{
+    body=`<div class="group"><div class="label"><b>Day by day</b><span>Tap a session to change it</span></div>${grid(P.draft,'draft',P.target)}<div class="hint">Suggested from your next tasks and the maintenance rotation.</div></div>`;
+  }
+  return head(`After your lesson · ${fmtW(P.target)}`,'Plan next week',`<button class="link" data-act="cancelPlan">Cancel</button>`)+stepsBar+
+  `<div class="label" style="padding:0"><b style="font-size:20px">Step ${st} · ${STEPN[st-1]}</b></div>`+body+
+  `<div class="actions">${st>1?'<button class="btn" data-act="planStep" data-v="-1">Back</button>':''}<button class="btn primary" data-act="planStep" data-v="1">${st===6?'Save week':'Continue'}</button></div>`;
+}
+function commitStep(st){
+  const P=UI.plan;
+  if(st===1){
+    if(S.weeks[P.reviewWeek])S.weeks[P.reviewWeek].review=P.review;
+    const ld=weekStartOf(today());
+    Object.entries(P.fb).forEach(([id,txt])=>{const p=getP(id);if(!p)return;txt=txt.trim();const nid=P.noteIds[id];
+      const ex=nid&&p.notes.find(n=>n.id===nid);
+      if(ex){if(txt)ex.text=txt;else p.notes=p.notes.filter(n=>n.id!==nid)}
+      else if(txt){const n={id:uid(),date:ld,text:txt};p.notes.push(n);P.noteIds[id]=n.id}});
+  }
+  if(st===3||st===5)Object.entries(P.next).forEach(([id,txt])=>{const p=getP(id);if(p)p.nextTask=txt.trim()});
+  if(st===5)S.settings.chamberDays=P.cdays.slice();
+}
+function buildDraft(){
+  const P=UI.plan,g=generateWeek(P.target),ex=S.weeks[P.target],t=today();
+  if(ex)g.forEach((d,i)=>{const e=ex.days[i];if(e&&e.date<=t&&e.sessions.flat().some(x=>x.done))g[i]=clone(e)});
+  P.draft=g;
+}
+
+/* ---------- sheets ---------- */
+const sheetEl=document.getElementById('sheet');let SH=null;
+function openSheet(title,body,{done='Done',onDone,cancel='Cancel'}={}){
+  SH={onDone};
+  sheetEl.innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><button class="link" data-act="closeSheet">${cancel}</button><div class="title">${esc(title)}</div>${done?`<button class="link r" data-act="sheetDone">${done}</button>`:'<span></span>'}</div><div class="sheet-b" id="sb">${body}</div></div></div>`;
+  const f=sheetEl.querySelector('.sheet-b input,.sheet-b textarea');if(f&&!('ontouchstart' in window))f.focus();
+}
+function closeSheet(){sheetEl.innerHTML='';SH=null}
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+
+function pieceSheet(p){
+  const isNew=!p;p=p?clone(p):{id:uid(),composer:'',title:'',category:'solo',priority:'focus',stage:1,sections:[],spots:[],tempo:[],notes:[],nextTask:'',target:null,deadline:'',warn:null,rot:0};
+  const draw=()=>`<div class="card"><div class="row static"><label for="pc" style="width:110px">Composer</label><input class="in" id="pc" value="${esc(p.composer)}" placeholder="e.g. Beethoven"></div><div class="row static"><label for="pt" style="width:110px">Title</label><input class="in" id="pt" value="${esc(p.title)}" placeholder="e.g. Sonata Op. 10 No. 1"></div></div>
+  <div class="field"><span class="flabel">Category</span><div class="seg" id="pcat">${Object.entries(CAT).map(([k,l])=>`<button class="${p.category===k?'on':''}" data-act="pick" data-g="pcat" data-v="${k}">${l}</button>`).join('')}</div></div>
+  <div class="field"><span class="flabel">Priority</span><div class="seg" id="ppri">${Object.entries(PRIO).map(([k,l])=>`<button class="${p.priority===k?'on':''}" data-act="pick" data-g="ppri" data-v="${k}">${l}</button>`).join('')}</div><span class="flabel">Focus pieces get daily time. Maintain pieces rotate. Dormant pieces are parked.</span></div>
+  <div class="field"><label for="pn">Next task</label><input class="in" id="pn" value="${esc(p.nextTask)}" placeholder="Bars, problem, tempo"></div>
+  <div class="field"><span class="flabel">Sections (what the maintenance rotation cycles through)</span><div class="card pad stack" id="psecs">${p.sections.map((s,i)=>`<div class="inline"><input class="in" data-sec="${i}" value="${esc(s.name)}" aria-label="Section ${i+1}"><button class="x" data-act="rmSec" data-i="${i}" aria-label="Remove section">${X}</button></div>`).join('')}<button class="link" data-act="addSec">Add section</button></div></div>
+  <div class="card"><div class="row static"><label for="ptg" class="main">Target tempo (♩)</label><input class="in" id="ptg" type="number" inputmode="numeric" style="width:120px" value="${p.target??''}"></div><div class="row static"><label for="pdl" class="main">Deadline</label><input class="in" id="pdl" type="date" style="width:180px" value="${esc(p.deadline||'')}"></div><div class="row static"><span class="main">Warn when not played for</span><span class="trail" id="pwv">${p.warn||S.settings.warnDays} days</span><span class="stepper"><button data-act="warn" data-v="-1" aria-label="Fewer days">−</button><button data-act="warn" data-v="1" aria-label="More days">+</button></span></div></div>
+  ${isNew?'':`<button class="btn" style="color:var(--bad);background:var(--card)" data-act="delPiece" data-id="${p.id}">Delete piece</button>`}`;
+  const readForm=()=>{p.composer=val('pc').trim();p.title=val('pt').trim();p.nextTask=val('pn').trim();const tg=parseInt(val('ptg'));p.target=isNaN(tg)?null:tg;p.deadline=val('pdl');
+    document.querySelectorAll('[data-sec]').forEach(e=>{p.sections[+e.dataset.sec].name=e.value})};
+  openSheet(isNew?'New piece':'Edit piece',draw(),{onDone:()=>{readForm();
+    if(!p.title&&!p.composer){document.getElementById('pt').focus();return false}
+    p.sections=p.sections.filter(s=>s.name.trim());
+    if(isNew){p.created=Date.now();p.createdOn=today();S.pieces.push(p)}
+    else{const i=S.pieces.findIndex(x=>x.id===p.id);if(p.sections.length!==S.pieces[i].sections.length)p.rot=0;S.pieces[i]=p}
+    refreshAuto();return true}});
+  SH.p=p;SH.draw=draw;SH.read=readForm;
+}
+
+function sessionSheet(src,ws,date,si){
+  const days=src==='draft'?UI.plan.draft:ensureWeek(ws).days;const day=days.find(d=>d.date===date);
+  let tasks=clone(day.sessions[si]);
+  const opts=sel=>`<option value="__custom" ${sel==='__custom'?'selected':''}>Custom text</option><option value="__free" ${sel==='__free'?'selected':''}>Free</option><option value="__makeup" ${sel==='__makeup'?'selected':''}>Make-up session</option><option value="__lesson" ${sel==='__lesson'?'selected':''}>Lesson</option>`+
+    ['focus','maintain','dormant'].map(k=>{const l=S.pieces.filter(p=>p.priority===k);return l.length?`<optgroup label="${PRIO[k]}">${l.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(pname(p))}</option>`).join('')}</optgroup>`:''}).join('');
+  const selOf=t=>t.pieceId||({free:'__free',makeup:'__makeup',lesson:'__lesson'}[t.type]||'__custom');
+  const draw=()=>`<div class="t2" style="margin:0">${DAYL[dow(date)]}, ${fmtS(date)} · ${esc(S.settings.sessions[si].label)}</div>`+
+    tasks.map((t,j)=>{const p=getP(t.pieceId);const ph=t.type==='main'||t.type==='chamber'?(p?.nextTask?'Uses next task: '+p.nextTask:'Task'):t.type==='maint'?'Section or Play-through':'Text';
+      return `<div class="card pad stack"><div class="trow"><select class="in" data-tf="piece" data-j="${j}" aria-label="What">${opts(selOf(t))}</select><select class="in" data-tf="min" data-j="${j}" aria-label="Minutes">${[0,10,15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${(t.minutes||0)===m?'selected':''}>${m?m+' min':'—'}</option>`).join('')}</select><button class="x" data-act="rmTask" data-j="${j}" aria-label="Remove">${X}</button></div><input class="in" data-tf="text" data-j="${j}" value="${esc(t.text||'')}" placeholder="${esc(ph)}" aria-label="Task"></div>`}).join('')+
+    `<div class="inline" style="justify-content:space-between"><button class="link" data-act="addTask">Add task</button><button class="link" data-act="resetSession">Reset to suggestion</button></div>`;
+  const readForm=()=>{
+    document.querySelectorAll('#sb [data-j]').forEach(e=>{const t=tasks[+e.dataset.j];if(!t)return;
+      if(e.dataset.tf==='min')t.minutes=+e.value;
+      if(e.dataset.tf==='text')t.text=e.value.trim()||null;
+      if(e.dataset.tf==='piece'){const v=e.value;
+        if(v.startsWith('__')){t.pieceId=null;t.type={__free:'free',__makeup:'makeup',__lesson:'lesson',__custom:'fixed'}[v]}
+        else{const p=getP(v);if(t.pieceId!==v){t.done=false;t.secIdx=null}t.pieceId=v;t.type=p.category==='chamber'?'chamber':p.priority==='maintain'?'maint':'main'}}});
+  };
+  openSheet('Edit session',draw(),{done:'Save',onDone:()=>{readForm();
+    tasks=tasks.filter(t=>t.type!=='fixed'||t.text);if(!tasks.length)tasks=[T('free')];
+    day.sessions[si]=tasks;day.edited=true;return true}});
+  SH.addTask=()=>{readForm();tasks.push(T('fixed',null,null,20));document.getElementById('sb').innerHTML=draw()};
+  SH.rmTask=j=>{readForm();tasks.splice(j,1);document.getElementById('sb').innerHTML=draw()};
+  SH.reset=()=>{const g=generateWeek(src==='draft'?UI.plan.target:ws);const gi=g.findIndex(d=>d.date===date);tasks=gi>=0?g[gi].sessions[si]:[T('free')];document.getElementById('sb').innerHTML=draw()};
+}
+
+function taskSheet(ws,date,si,tid){
+  const t=findTask(ws,date,si,tid);if(!t)return;const p=getP(t.pieceId);const L=taskLabel(t);
+  const isMain=t.type==='main'||t.type==='chamber';
+  const lastPass=p&&p.tempo.length?p.tempo[p.tempo.length-1].passage:'';
+  openSheet(L.title,`<div class="t2" style="margin:0">${DAYL[dow(date)]}, ${fmtS(date)} · Session ${si+1}${t.minutes?' · '+t.minutes+' min':''}</div>
+  ${isMain?`<div class="field"><label for="tt">Today's task</label><input class="in" id="tt" value="${esc(t.text||p?.nextTask||'')}"></div><div class="field"><label for="tn">Next task for this piece</label><input class="in" id="tn" value="${esc(p?.nextTask||'')}"><span class="flabel">Update it when today's work is done, so tomorrow starts from here.</span></div>`:`<div class="t1">${esc(L.sub)}</div>`}
+  <div class="field"><label for="tno">Note</label><textarea class="in" id="tno" placeholder="What worked, what didn't">${esc(t.note||'')}</textarea></div>
+  ${p?`<div class="field"><span class="flabel">Log a tempo (optional)</span><div class="inline"><input class="in" id="tpa" value="${esc(lastPass)}" placeholder="Passage, e.g. I. bars 48–76" aria-label="Passage"><input class="in" id="tbp" type="number" inputmode="numeric" placeholder="♩ =" style="width:110px" aria-label="Tempo"></div></div>`:''}
+  <div class="inline"><button class="btn ${t.done?'':'primary'}" data-act="sheetToggle">${t.done?'Mark as not done':'Mark as done'}</button></div>`,
+  {done:'Save',onDone:()=>{
+    if(isMain){const tt=val('tt').trim();t.text=tt&&tt!==p?.nextTask?tt:null;if(p){const tn=val('tn').trim();p.nextTask=tn}}
+    t.note=val('tno').trim();
+    if(p){const b=parseInt(val('tbp'));const pa=val('tpa').trim();if(!isNaN(b)&&b>0)p.tempo.push({id:uid(),date:today(),passage:pa||'Whole piece',bpm:b})}
+    if(SH.toggle!==undefined)setDone(t,SH.toggle);
+    return true}});
+  SH.toggle=undefined;SH.t=t;
+}
+
+function settingsSheet(){
+  const st=S.settings;
+  const pieceOpts=sel=>`<option value="auto" ${sel==='auto'?'selected':''}>Automatic (next Focus piece)</option><option value="none" ${sel==='none'?'selected':''}>No main piece</option>`+S.pieces.filter(p=>p.priority!=='dormant').map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(pname(p))}</option>`).join('');
+  const bk=S.lastBackup?`Last backup: ${fmtS(S.lastBackup)}`:'No backup yet';
+  openSheet('Settings',`${st.sessions.map((s,i)=>`<div class="group"><div class="label"><b>Session ${i+1}</b></div><div class="card pad stack"><div class="field"><label for="sl${i}">Name</label><input class="in" id="sl${i}" value="${esc(s.label)}"></div><div class="field"><label for="sm${i}">Main piece</label><select class="in" id="sm${i}">${pieceOpts(s.main||'auto')}</select></div><div class="inline"><div class="field" style="flex:1"><label for="smm${i}">Main time</label><select class="in" id="smm${i}">${[0,20,30,40,45,50,60].map(m=>`<option value="${m}" ${s.mainMin===m?'selected':''}>${m} min</option>`).join('')}</select></div><div class="field" style="flex:1"><label for="smt${i}">Maintenance time</label><select class="in" id="smt${i}">${[0,10,15,20,30].map(m=>`<option value="${m}" ${s.maintMin===m?'selected':''}>${m} min</option>`).join('')}</select></div></div></div></div>`).join('')}
+  <div class="card"><div class="row static"><label for="sld" class="main">Lesson day</label><select class="in" id="sld" style="width:180px">${DAYL.map((d,i)=>`<option value="${i}" ${st.lessonDay===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="row static"><label for="ssat" class="main">Saturday, session 1</label><input class="in" id="ssat" style="width:200px" value="${esc(st.satLabel)}" placeholder="Maintenance"></div><div class="row static"><label for="swd" class="main">Warn after (days)</label><input class="in" id="swd" type="number" inputmode="numeric" style="width:100px" value="${st.warnDays}"></div></div>
+  <div class="group"><div class="label"><b>Backup</b><span>${bk}</span></div><div class="card"><button class="row" data-act="exportJSON"><div class="main"><div class="t1">Export backup</div><div class="t2">Everything, as a file you can import again</div></div>${CHEV}</button><button class="row" data-act="exportMD"><div class="main"><div class="t1">Export to Obsidian</div><div class="t2">Repertoire and this week as Markdown</div></div>${CHEV}</button><button class="row" data-act="importJSON"><div class="main"><div class="t1">Import backup</div><div class="t2">Replaces everything in the app</div></div>${CHEV}</button></div><div class="hint">Your data is stored only on this iPad. Export a backup now and then.</div></div>`,
+  {onDone:()=>{st.sessions.forEach((s,i)=>{s.label=val('sl'+i).trim()||`Session ${i+1}`;s.main=val('sm'+i);s.mainMin=+val('smm'+i);s.maintMin=+val('smt'+i)});
+    const ld=+val('sld');const changed=ld!==st.lessonDay;st.lessonDay=ld;st.satLabel=val('ssat').trim();const wd=parseInt(val('swd'));if(wd>0)st.warnDays=wd;
+    if(changed){Object.keys(S.weeks).forEach(k=>{if(!S.weeks[k].saved)delete S.weeks[k]})}
+    refreshAuto();return true}});
+}
+
+function simpleSheet(title,fields,onSave){
+  openSheet(title,fields,{done:'Save',onDone:onSave});
+}
+
+/* ---------- export / import ---------- */
+async function share(name,text,type){
+  const blob=new Blob([text],{type});
+  try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true;
+}
+function toMarkdown(){
+  const t=today(),ws=weekStartOf(t),w=S.weeks[ws];
+  let md=`# Practice export ${t}\n\n## Repertoire\n`;
+  [['focus','Focus'],['maintain','Maintain'],['dormant','Dormant']].forEach(([k,l])=>{const ps=S.pieces.filter(p=>p.priority===k);if(!ps.length)return;md+=`\n### ${l}\n`;
+    ps.forEach(p=>{md+=`\n- **${pname(p)}** (${CAT[p.category]}${p.category!=='technique'?`, stage ${p.stage}: ${STAGES[p.stage-1]}`:''})\n  - Next task: ${p.nextTask||'—'}\n  - Last practised: ${p.lastPlayed||'—'}\n`;
+      p.spots.filter(s=>s.status!=='solved').forEach(s=>md+=`  - Trouble spot: ${s.bars?s.bars+' · ':''}${s.problem}${s.strategy?' → '+s.strategy:''}\n`);
+      const lt=p.tempo[p.tempo.length-1];if(lt)md+=`  - Tempo: ${lt.passage} ♩ = ${lt.bpm}${p.target?` (target ${p.target})`:''}\n`;
+      p.notes.slice(-3).forEach(n=>md+=`  - Note ${n.date}: ${n.text.replace(/\n/g,' ')}\n`)})});
+  if(w){md+=`\n## Week ${fmtW(ws)}\n\n| Day | ${S.settings.sessions.map((s,i)=>`S${i+1} · ${s.label}`).join(' | ')} |\n|---|---|---|---|\n`;
+    w.days.forEach(d=>{md+=`| ${DAY[dow(d.date)]} ${fmtS(d.date)} | ${d.sessions.map(s=>s.map(x=>(CHECKABLE(x)?(x.done?'✓ ':'☐ '):'')+cellText(x)).join(' · ').replace(/\|/g,'/')).join(' | ')} |\n`});
+    if(w.goals.length){md+=`\n### Goals\n`;w.goals.forEach(g=>md+=`- [${g.done?'x':' '}] ${g.text}\n`)}}
+  return md;
+}
+
+/* ---------- events ---------- */
+const ACT={
+  tab:el=>{UI.tab=el.dataset.k;if(el.dataset.k==='rep')UI.piece=null;if(el.dataset.k==='week')UI.weekOff=0;render();scrollTo(0,0)},
+  toggle:el=>{const t=findTask(el.dataset.ws,el.dataset.date,+el.dataset.s,el.dataset.t);if(!t)return;setDone(t,!t.done);if(t.done&&el.dataset.date<today())t.madeUp=today();commit()},
+  openTask:el=>taskSheet(el.dataset.ws,el.dataset.date,+el.dataset.s,el.dataset.t),
+  sheetToggle:el=>{SH.toggle=SH.toggle===undefined?!SH.t.done:!SH.toggle;el.textContent=SH.toggle?'Will be marked done':'Will be marked not done';el.classList.toggle('primary',!SH.toggle)},
+  addToday:el=>{const t=today(),w=ensureWeek(weekStartOf(t)),day=w.days.find(d=>d.date===t);
+    let si=day.sessions.findIndex(s=>s.some(CHECKABLE));if(si<0)si=0;
+    const p=getP(el.dataset.id);const secIdx=p.sections.length?p.rot%p.sections.length:null;
+    const s=day.sessions[si].filter(x=>x.type!=='free');s.push(T(p.priority==='maintain'?'maint':'main',p.id,p.priority==='maintain'?(secIdx!=null?p.sections[secIdx].name:'Play-through'):null,20,{secIdx}));day.sessions[si]=s;commit()},
+  newPiece:()=>pieceSheet(null),
+  editPiece:el=>pieceSheet(getP(el.dataset.id)),
+  openPiece:el=>{UI.tab='rep';UI.piece=el.dataset.id;UI.passage=null;render();scrollTo(0,0)},
+  back:()=>{UI.piece=null;render()},
+  pick:el=>{const g=el.dataset.g;document.querySelectorAll(`#${g} button`).forEach(b=>b.classList.toggle('on',b===el));if(SH&&SH.p){if(g==='pcat')SH.p.category=el.dataset.v;if(g==='ppri')SH.p.priority=el.dataset.v}},
+  addSec:()=>{SH.read();SH.p.sections.push({name:''});document.getElementById('sb').innerHTML=SH.draw();const l=[...document.querySelectorAll('[data-sec]')].pop();l&&l.focus()},
+  rmSec:el=>{SH.read();SH.p.sections.splice(+el.dataset.i,1);document.getElementById('sb').innerHTML=SH.draw()},
+  warn:el=>{const p=SH.p;p.warn=Math.max(1,(p.warn||S.settings.warnDays)+ +el.dataset.v);document.getElementById('pwv').textContent=p.warn+' days'},
+  delPiece:el=>{if(el.dataset.armed!=='1'){el.dataset.armed='1';el.textContent='Tap again to delete';setTimeout(()=>{if(el.isConnected){el.dataset.armed='';el.textContent='Delete piece'}},3000);return}
+    const id=el.dataset.id;S.pieces=S.pieces.filter(p=>p.id!==id);const t=today();
+    Object.values(S.weeks).forEach(w=>w.days.forEach(d=>{if(d.date>=t)d.sessions=d.sessions.map(s=>{const r=s.filter(x=>x.pieceId!==id);return r.length?r:[T('free')]})}));
+    S.settings.sessions.forEach(s=>{if(s.main===id)s.main='auto'});UI.piece=null;closeSheet();refreshAuto();commit()},
+  stage:el=>{getP(el.dataset.id).stage=+el.dataset.v;commit()},
+  changeNext:el=>{const p=getP(el.dataset.id);simpleSheet('Next task',`<div class="field"><label for="nt">${esc(pname(p))}</label><input class="in" id="nt" value="${esc(p.nextTask||'')}" placeholder="Bars, problem, tempo"></div>`,()=>{p.nextTask=val('nt').trim();return true})},
+  editSpot:el=>{const p=getP(el.dataset.id);const s=el.dataset.s?p.spots.find(x=>x.id===el.dataset.s):null;const st={v:s?s.status:'new'};
+    simpleSheet(s?'Trouble spot':'New trouble spot',`<div class="field"><label for="sb1">Bars</label><input class="in" id="sb1" value="${esc(s?.bars||'')}" placeholder="e.g. 48–56"></div><div class="field"><label for="sb2">Problem</label><input class="in" id="sb2" value="${esc(s?.problem||'')}" placeholder="e.g. Left-hand octaves"></div><div class="field"><label for="sb3">Strategy</label><input class="in" id="sb3" value="${esc(s?.strategy||'')}" placeholder="What you're trying"></div><div class="field"><span class="flabel">Status</span><div class="seg" id="sst">${[['new','New'],['working','Working'],['solved','Solved']].map(([k,l])=>`<button class="${st.v===k?'on':''}" data-act="spotSt" data-v="${k}">${l}</button>`).join('')}</div></div>${s?`<button class="link danger" data-act="delSpot" data-id="${p.id}" data-s="${s.id}">Delete trouble spot</button>`:''}`,
+    ()=>{const prob=val('sb2').trim(),bars=val('sb1').trim();if(!prob&&!bars)return false;const v=SH.spot||st.v;
+      if(s)Object.assign(s,{bars,problem:prob,strategy:val('sb3').trim(),status:v,solvedOn:v==='solved'?(s.solvedOn||today()):null});
+      else p.spots.push({id:uid(),bars,problem:prob,strategy:val('sb3').trim(),status:v,solvedOn:v==='solved'?today():null});return true})},
+  spotSt:el=>{SH.spot=el.dataset.v;document.querySelectorAll('#sst button').forEach(b=>b.classList.toggle('on',b===el))},
+  delSpot:el=>{const p=getP(el.dataset.id);p.spots=p.spots.filter(x=>x.id!==el.dataset.s);closeSheet();commit()},
+  addTempo:el=>{const p=getP(el.dataset.id);simpleSheet('Log tempo',`<div class="field"><label for="tp1">Passage</label><input class="in" id="tp1" value="${esc(el.dataset.v||'')}" placeholder="e.g. I. bars 48–76"></div><div class="field"><label for="tp2">Tempo (♩ =)</label><input class="in" id="tp2" type="number" inputmode="numeric"></div><div class="field"><label for="tp3">Target tempo for this piece (optional)</label><input class="in" id="tp3" type="number" inputmode="numeric" value="${p.target??''}"></div>`,
+    ()=>{const b=parseInt(val('tp2'));const tg=parseInt(val('tp3'));if(!isNaN(tg))p.target=tg;if(isNaN(b)||b<=0)return !isNaN(tg);const pa=val('tp1').trim()||'Whole piece';p.tempo.push({id:uid(),date:today(),passage:pa,bpm:b});UI.passage=pa;return true})},
+  passage:el=>{UI.passage=el.dataset.v;render()},
+  addNote:el=>{const p=getP(el.dataset.id);simpleSheet('New note',`<div class="field"><label for="no1">Note for ${esc(pname(p))}</label><textarea class="in" id="no1" placeholder="Lesson feedback, ideas, reminders"></textarea></div>`,()=>{const x=val('no1').trim();if(!x)return false;p.notes.push({id:uid(),date:today(),text:x});return true})},
+  delNote:el=>{const p=getP(el.dataset.id);p.notes=p.notes.filter(n=>n.id!==el.dataset.n);commit()},
+  weekOff:el=>{UI.weekOff=+el.dataset.v;render()},
+  editSession:el=>sessionSheet(el.dataset.src,el.dataset.ws,el.dataset.date,+el.dataset.s),
+  addTask:()=>SH.addTask(),rmTask:el=>SH.rmTask(+el.dataset.j),resetSession:()=>SH.reset(),
+  goal:el=>{const g=S.weeks[el.dataset.ws].goals.find(x=>x.id===el.dataset.g);g.done=!g.done;commit()},
+  delGoal:el=>{const w=S.weeks[el.dataset.ws];w.goals=w.goals.filter(x=>x.id!==el.dataset.g);commit()},
+  addGoal:el=>{const v=val('goalIn').trim();if(!v)return;S.weeks[el.dataset.ws].goals.push({id:uid(),text:v,done:false});commit()},
+  startPlan:()=>{const tgt=planTarget(),t=today();const rw=dow(t)===S.settings.lessonDay?addDays(t,-7):weekStartOf(t);
+    UI.plan={step:1,target:tgt,reviewWeek:rw,review:S.weeks[rw]?.review||'',fb:{},noteIds:{},next:{},cdays:S.settings.chamberDays.slice(),draft:null};UI.tab='plan';render();scrollTo(0,0)},
+  cancelPlan:()=>{UI.plan=null;render()},
+  planStep:el=>{const P=UI.plan,d=+el.dataset.v;
+    if(d>0)commitStep(P.step);
+    if(d>0&&P.step===6){const t=today();
+      const goals=S.pieces.filter(p=>p.priority==='focus'&&p.nextTask).map(p=>({id:uid(),text:`${pshort(p)}: ${p.nextTask}`,done:false}));
+      const old=S.weeks[P.target];S.weeks[P.target]={start:P.target,days:P.draft,goals:old&&old.goals.length?old.goals:goals,saved:true,plannedOn:t};
+      UI.plan=null;UI.tab='week';UI.weekOff=P.target===weekStartOf(t)?0:1;commit();scrollTo(0,0);return}
+    P.step=Math.min(6,Math.max(1,P.step+d));if(P.step===6&&d>0)buildDraft();save();render();scrollTo(0,0)},
+  prio:el=>{const p=getP(el.dataset.id);p.priority=el.dataset.v;refreshAuto();commit()},
+  cday:el=>{const P=UI.plan,v=+el.dataset.v;P.cdays=P.cdays.includes(v)?P.cdays.filter(x=>x!==v):[...P.cdays,v];render()},
+  settings:()=>settingsSheet(),
+  exportJSON:async()=>{const ok=await share(`practice-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');if(ok){S.lastBackup=today();save();const h=document.querySelector('#sb .label span');if(h)h.textContent='Last backup: '+fmtS(S.lastBackup);render()}},
+  exportMD:async()=>{await share(`Practice ${today()}.md`,toMarkdown(),'text/markdown')},
+  importJSON:()=>document.getElementById('importFile').click(),
+  closeSheet:()=>closeSheet(),
+  scrim:(el,e)=>{if(e.target===el)closeSheet()},
+  sheetDone:()=>{if(!SH)return;const r=SH.onDone?SH.onDone():true;if(r!==false){closeSheet();commit()}},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;
+  if(el.dataset.act==='scrim'&&e.target!==el)return;
+  e.preventDefault();e.stopPropagation();f(el,e)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&SH){closeSheet();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
+  if(e.key==='Enter'&&e.target.id==='goalIn'){const b=document.querySelector('[data-act=addGoal]');b&&b.click()}});
+document.addEventListener('input',e=>{const b=e.target.dataset.bind;if(!b||!UI.plan)return;const P=UI.plan;
+  if(b==='review')P.review=e.target.value;else{const[k,id]=b.split('.');P[k][id]=e.target.value}});
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pieces))throw 0;
+    openSheet('Import backup',`<div class="t1">Replace everything in the app with this backup?</div><div class="t2">${d.pieces.length} pieces · ${Object.keys(d.weeks||{}).length} weeks. What's in the app now will be lost.</div>`,{done:'Replace',onDone:()=>{S=migrate(d);UI.piece=null;UI.plan=null;return true}});
+  }catch(err){openSheet('Import failed','<div class="t1">That file isn\'t a backup from this app.</div>',{done:''})}});
+
+/* ---------- boot ---------- */
+(async()=>{
+  const d=await load();S=d?migrate(d):DEFAULT();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  ensureWeek(weekStartOf(today()));refreshAuto();render();save();
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
