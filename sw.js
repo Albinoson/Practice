@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the app on the iPad.
 // When you publish a new version, change VERSION so the iPad picks it up.
-const VERSION = 'practice-v1';
+const VERSION = 'practice-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

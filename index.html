@@ -116,10 +116,20 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%
 .x{width:44px;height:44px;border-radius:22px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
 .stack{display:flex;flex-direction:column;gap:10px}
 .inline{display:flex;gap:10px;align-items:center}
-.stepper{display:flex;background:var(--seg);border-radius:8px;overflow:hidden}
-.stepper button{width:44px;height:34px;font-size:20px}
-.stepper button+button{border-left:.5px solid var(--ring)}
+.stepper{display:flex;align-items:center;background:var(--seg);border-radius:9px;overflow:hidden;flex:none}
+.stepper button{width:48px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.stepper button:active{background:var(--ring)}
+.stepper i{width:.5px;height:18px;background:var(--ring)}
 .big{font-size:20px;font-weight:600}
+details.help{background:var(--card);border-radius:14px;overflow:hidden;flex:none}
+details.help summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;min-height:54px;font-size:17px;font-weight:600;cursor:pointer}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary svg{flex:none;color:var(--ring);transition:transform .15s}
+details.help[open] summary svg{transform:rotate(90deg)}
+details.help .hb{padding:0 20px 18px;font-size:16px;line-height:1.5;display:flex;flex-direction:column;gap:10px}
+details.help .hb p{margin:0}
+details.help .hb ul,details.help .hb ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+details.help .hb b{font-weight:600}
 @media (max-width:600px){.screen{padding-left:16px;padding-right:16px}h1{font-size:34px}.wrow{grid-template-columns:52px repeat(3,minmax(0,1fr))}.wday{padding-left:12px}.cell{font-size:13px}.trow{grid-template-columns:minmax(0,1fr) 92px 44px}}
 @media (prefers-reduced-motion:no-preference){.scrim{animation:fade .16s ease-out}}
 @keyframes fade{from{opacity:0}}
@@ -151,8 +161,8 @@ const today=()=>qs.get('date')||iso(new Date());
 const fmtS=s=>{const d=parse(s);return `${d.getDate()} ${MON[d.getMonth()]}`};
 const fmtL=s=>{const d=parse(s);return `${DAYL[d.getDay()]}, ${d.getDate()} ${MONL[d.getMonth()]}`};
 const fmtW=ws=>`${DAY[dow(ws)]} ${fmtS(ws)} – ${DAY[dow(addDays(ws,6))]} ${fmtS(addDays(ws,6))}`;
-const STAGES=['Notes','Slow & secure','Up to tempo','Memorised','Performance-ready'];
-const STAGE_SHORT=['Notes','Slow & secure','Up to tempo','Memorised','Performance'];
+const STAGES=['Notes','Slow & secure','Memorised','Up to tempo','Performance-ready'];
+const STAGE_SHORT=['Notes','Slow & secure','Memorised','Up to tempo','Performance'];
 const PRIO={focus:'Focus',maintain:'Maintain',dormant:'Dormant'};
 const CAT={technique:'Technique',solo:'Solo',chamber:'Chamber music'};
 const CHECK='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.2l2.6 2.6L11 4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -186,12 +196,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>flush());
 
 /* ---------- state ---------- */
-const DEFAULT=()=>({version:1,pieces:[],weeks:{},lastBackup:null,
+const DEFAULT=()=>({version:1,stageOrder2:true,pieces:[],weeks:{},lastBackup:null,
   settings:{lessonDay:3,warnDays:7,satLabel:'Counterpoint',chamberDays:[],
     sessions:[{label:'Technique',main:'auto',mainMin:40,maintMin:20},{label:'Bach',main:'auto',mainMin:40,maintMin:20},{label:'Beethoven',main:'auto',mainMin:60,maintMin:0}]}});
 let S=DEFAULT();
 const UI={tab:'today',piece:null,weekOff:0,plan:null,passage:null};
-function migrate(s){const d=DEFAULT();s=Object.assign(d,s);s.settings=Object.assign(DEFAULT().settings,s.settings||{});
+function migrate(s){if(!s.stageOrder2){(s.pieces||[]).forEach(p=>{if(p.stage===3)p.stage=4;else if(p.stage===4)p.stage=3})}s.stageOrder2=true;const d=DEFAULT();s=Object.assign(d,s);s.settings=Object.assign(DEFAULT().settings,s.settings||{});
   s.pieces.forEach(p=>{p.sections=p.sections||[];p.spots=p.spots||[];p.tempo=p.tempo||[];p.notes=p.notes||[];p.stage=p.stage||1;p.rot=p.rot||0});return s}
 const getP=id=>S.pieces.find(p=>p.id===id);
 const pname=p=>p?(p.composer?`${p.composer} · ${p.title}`:p.title):'Removed piece';
@@ -316,7 +326,7 @@ function progress(done,total,label){const pct=total?Math.round(done/total*100):0
 function vToday(){
   const t=today(),ws=weekStartOf(t),w=ensureWeek(ws),day=w.days.find(d=>d.date===t);
   if(!S.pieces.length)return head(fmtL(t),'Today',`<button class="icon-btn" data-act="settings" aria-label="Settings">${GEAR}</button>`)+
-    `<div class="card pad stack"><div class="big">Start by adding your pieces</div><div class="t2">Add your technique, solo and chamber pieces with a priority. The app then fills your three daily sessions.</div><div><button class="btn primary" data-act="newPiece">Add a piece</button></div></div>`;
+    `<div class="card pad stack"><div class="big">Start by adding your pieces</div><div class="t2">Add your technique, solo and chamber pieces with a priority. The app then fills your three daily sessions.</div><div class="inline"><button class="btn primary" data-act="newPiece">Add a piece</button><button class="link" data-act="help">How the app works</button></div></div>`;
   let done=0,total=0;
   const sessHTML=day.sessions.map((tasks,si)=>{
     const s=S.settings.sessions[si];const mins=tasks.reduce((a,x)=>a+(x.minutes||0),0);
@@ -424,7 +434,7 @@ function vPlan(){
     stats=`<div class="group"><div class="label"><b>This week so far</b><span>${fmtW(cur)}</span></div><div class="card"><div class="row static"><div class="main t1">Tasks done</div><span class="trail">${dn} of ${ck.length}</span></div><div class="row static"><div class="main t1">Missed, still to make up</div><span class="trail ${ms?'warn':''}">${ms}</span></div><div class="row static"><div class="main t1">Overdue pieces</div><span class="trail">${S.pieces.filter(overdue).length}</span></div></div></div>`}
   return head('After your lesson','Plan')+
   `<div class="card pad stack"><div class="t2" style="margin:0">${tgt===today()?'This lesson-week':'Next lesson-week'}</div><div class="big">${fmtW(tgt)}</div><div class="t2">${w&&w.saved?'Planned. You can plan it again to change it.':'Not planned yet. It takes about five minutes.'}</div><div><button class="btn primary" data-act="startPlan">${w&&w.saved?'Plan again':'Plan next week'}</button></div></div>`+
-  stats+`<div class="group"><div class="label"><b>Settings and backup</b></div><div class="card"><button class="row" data-act="settings"><div class="main t1">Sessions, lesson day and backup</div>${CHEV}</button></div></div>`;
+  stats+`<div class="group"><div class="label"><b>Settings and backup</b></div><div class="card"><button class="row" data-act="settings"><div class="main t1">Sessions, lesson day and backup</div>${CHEV}</button><button class="row" data-act="help"><div class="main t1">How the app works</div>${CHEV}</button></div></div>`;
 }
 const STEPN=['Lesson feedback','Priorities','Next tasks','Overdue pieces','Chamber music','Day by day'];
 function vWizard(){
@@ -493,7 +503,7 @@ function pieceSheet(p){
   <div class="field"><span class="flabel">Priority</span><div class="seg" id="ppri">${Object.entries(PRIO).map(([k,l])=>`<button class="${p.priority===k?'on':''}" data-act="pick" data-g="ppri" data-v="${k}">${l}</button>`).join('')}</div><span class="flabel">Focus pieces get daily time. Maintain pieces rotate. Dormant pieces are parked.</span></div>
   <div class="field"><label for="pn">Next task</label><input class="in" id="pn" value="${esc(p.nextTask)}" placeholder="Bars, problem, tempo"></div>
   <div class="field"><span class="flabel">Sections (what the maintenance rotation cycles through)</span><div class="card pad stack" id="psecs">${p.sections.map((s,i)=>`<div class="inline"><input class="in" data-sec="${i}" value="${esc(s.name)}" aria-label="Section ${i+1}"><button class="x" data-act="rmSec" data-i="${i}" aria-label="Remove section">${X}</button></div>`).join('')}<button class="link" data-act="addSec">Add section</button></div></div>
-  <div class="card"><div class="row static"><label for="ptg" class="main">Target tempo (♩)</label><input class="in" id="ptg" type="number" inputmode="numeric" style="width:120px" value="${p.target??''}"></div><div class="row static"><label for="pdl" class="main">Deadline</label><input class="in" id="pdl" type="date" style="width:180px" value="${esc(p.deadline||'')}"></div><div class="row static"><span class="main">Warn when not played for</span><span class="trail" id="pwv">${p.warn||S.settings.warnDays} days</span><span class="stepper"><button data-act="warn" data-v="-1" aria-label="Fewer days">−</button><button data-act="warn" data-v="1" aria-label="More days">+</button></span></div></div>
+  <div class="card"><div class="row static"><label for="ptg" class="main">Target tempo (♩)</label><input class="in" id="ptg" type="number" inputmode="numeric" style="width:120px" value="${p.target??''}"></div><div class="row static"><label for="pdl" class="main">Deadline</label><input class="in" id="pdl" type="date" style="width:180px" value="${esc(p.deadline||'')}"></div><div class="row static"><span class="main">Warn when not played for</span><span class="trail" id="pwv">${p.warn||S.settings.warnDays} days</span><span class="stepper"><button data-act="warn" data-v="-1" aria-label="Fewer days"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><i></i><button data-act="warn" data-v="1" aria-label="More days"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></div></div>
   ${isNew?'':`<button class="btn" style="color:var(--bad);background:var(--card)" data-act="delPiece" data-id="${p.id}">Delete piece</button>`}`;
   const readForm=()=>{p.composer=val('pc').trim();p.title=val('pt').trim();p.nextTask=val('pn').trim();const tg=parseInt(val('ptg'));p.target=isNaN(tg)?null:tg;p.deadline=val('pdl');
     document.querySelectorAll('[data-sec]').forEach(e=>{p.sections[+e.dataset.sec].name=e.value})};
@@ -556,6 +566,7 @@ function settingsSheet(){
   const bk=S.lastBackup?`Last backup: ${fmtS(S.lastBackup)}`:'No backup yet';
   openSheet('Settings',`${st.sessions.map((s,i)=>`<div class="group"><div class="label"><b>Session ${i+1}</b></div><div class="card pad stack"><div class="field"><label for="sl${i}">Name</label><input class="in" id="sl${i}" value="${esc(s.label)}"></div><div class="field"><label for="sm${i}">Main piece</label><select class="in" id="sm${i}">${pieceOpts(s.main||'auto')}</select></div><div class="inline"><div class="field" style="flex:1"><label for="smm${i}">Main time</label><select class="in" id="smm${i}">${[0,20,30,40,45,50,60].map(m=>`<option value="${m}" ${s.mainMin===m?'selected':''}>${m} min</option>`).join('')}</select></div><div class="field" style="flex:1"><label for="smt${i}">Maintenance time</label><select class="in" id="smt${i}">${[0,10,15,20,30].map(m=>`<option value="${m}" ${s.maintMin===m?'selected':''}>${m} min</option>`).join('')}</select></div></div></div></div>`).join('')}
   <div class="card"><div class="row static"><label for="sld" class="main">Lesson day</label><select class="in" id="sld" style="width:180px">${DAYL.map((d,i)=>`<option value="${i}" ${st.lessonDay===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="row static"><label for="ssat" class="main">Saturday, session 1</label><input class="in" id="ssat" style="width:200px" value="${esc(st.satLabel)}" placeholder="Maintenance"></div><div class="row static"><label for="swd" class="main">Warn after (days)</label><input class="in" id="swd" type="number" inputmode="numeric" style="width:100px" value="${st.warnDays}"></div></div>
+  <div class="card"><button class="row" data-act="help"><div class="main t1">How the app works</div>${CHEV}</button></div>
   <div class="group"><div class="label"><b>Backup</b><span>${bk}</span></div><div class="card"><button class="row" data-act="exportJSON"><div class="main"><div class="t1">Export backup</div><div class="t2">Everything, as a file you can import again</div></div>${CHEV}</button><button class="row" data-act="exportMD"><div class="main"><div class="t1">Export to Obsidian</div><div class="t2">Repertoire and this week as Markdown</div></div>${CHEV}</button><button class="row" data-act="importJSON"><div class="main"><div class="t1">Import backup</div><div class="t2">Replaces everything in the app</div></div>${CHEV}</button></div><div class="hint">Your data is stored only on this iPad. Export a backup now and then.</div></div>`,
   {onDone:()=>{st.sessions.forEach((s,i)=>{s.label=val('sl'+i).trim()||`Session ${i+1}`;s.main=val('sm'+i);s.mainMin=+val('smm'+i);s.maintMin=+val('smt'+i)});
     const ld=+val('sld');const changed=ld!==st.lessonDay;st.lessonDay=ld;st.satLabel=val('ssat').trim();const wd=parseInt(val('swd'));if(wd>0)st.warnDays=wd;
@@ -563,6 +574,24 @@ function settingsSheet(){
     refreshAuto();return true}});
 }
 
+
+const HELP=[
+['The idea',`<p>The app answers one question every time you sit down: <b>what exactly do I practise now?</b> It does that from three things you give it: your pieces, a priority for each, and one concrete next task per piece.</p>
+<ul><li><b>Focus</b> pieces get time every day. Each session has one main Focus piece.</li><li><b>Maintain</b> pieces rotate through the short maintenance slots, so nothing you've learned fades.</li><li><b>Dormant</b> pieces are parked and never scheduled.</li></ul>
+<p>The week runs from lesson to lesson, so your plan starts on your lesson day.</p>`],
+['Getting started',`<ol><li>In <b>Repertoire</b>, tap <b>+</b> and add each piece: composer, title, category, priority.</li><li>For each Focus piece, write a <b>next task</b>: bars, problem and tempo, e.g. "I. Bars 48–76, LH octaves, ♩ = 96".</li><li>For Maintain pieces, add <b>sections</b> (movements or parts). The rotation cycles through them one at a time.</li><li>Open <b>Settings</b> (gear on Today) to name your three sessions, pick their main pieces and set the minutes. "Automatic" assigns your Focus pieces in order, technique first.</li><li>Check your <b>lesson day</b> in Settings.</li></ol>
+<p>Until you plan your first week, Today shows a suggested plan.</p>`],
+['Today',`<ul><li>Tap the <b>circle</b> to tick a task off. It records that you played the piece today.</li><li>Tap the <b>task text</b> to change today's task, update the piece's next task, add a note or log a tempo.</li><li>Update the next task at the end of a session, so tomorrow starts from where you stopped.</li><li><b>Needs attention</b> lists pieces you haven't played for too long. <b>Add to today</b> puts one into a session.</li><li>On <b>Saturday</b>, the make-up session lists what you missed during the week, one task per piece.</li></ul>`],
+['Week',`<ul><li>The grid shows each day's three sessions. A filled check means done, an orange cross means missed.</li><li>Switch between <b>This week</b> and <b>Next week</b> at the top.</li><li>Tap any session to change it: pick a piece, write a task, set minutes, add or remove tasks, or reset it to the app's suggestion.</li><li>Add your own <b>goals</b> for the week at the bottom.</li></ul>`],
+['Planning after your lesson',`<p>Start it from the <b>Plan</b> tab. Your weekly planning reminder is the cue. It takes about five minutes.</p>
+<ol><li><b>Lesson feedback.</b> What your teacher said, per piece. It's saved to the piece's notes.</li><li><b>Priorities.</b> Move pieces between Focus, Maintain and Dormant.</li><li><b>Next tasks.</b> One concrete task per Focus piece.</li><li><b>Overdue pieces.</b> Keep them in the rotation, or park them.</li><li><b>Chamber music.</b> Choose the days for chamber work and its next task.</li><li><b>Day by day.</b> Check the suggested week and tap any session to change it. <b>Save week</b> makes it your plan.</li></ol>`],
+['How the rotation works',`<ul><li>Each maintenance slot gets the Maintain piece you played <b>least recently</b>.</li><li>If the piece has sections, it plays the next section in order. Ticking it off moves the rotation on.</li><li>Sunday's first session is a <b>full run-through</b> of the most overdue piece.</li><li>On chamber days, the first maintenance slot goes to chamber music instead.</li><li>A piece turns <b>orange</b> after the warning time (7 days by default, adjustable per piece) and <b>red</b> after twice that.</li></ul>`],
+['Pieces',`<ul><li>Tap a piece in Repertoire to open it.</li><li><b>Stage</b>: Notes → Slow & secure → Memorised → Up to tempo → Performance-ready. Tap to set it.</li><li><b>Trouble spots</b>: bars, problem and what you're trying. Mark them New, Working or Solved.</li><li><b>Tempo</b>: log the tempo you reach per passage. The bars show progress toward your target.</li><li><b>Notes</b>: lesson feedback and reminders, newest first.</li><li><b>Edit</b> changes the details, sections and warning time, or deletes the piece.</li></ul>`],
+['Your data and backups',`<ul><li>Everything is stored only on this iPad, inside the Home Screen app.</li><li>Always open the app from the <b>Home Screen icon</b>. A Safari tab has its own, separate storage.</li><li>Deleting the icon deletes your data. Use <b>Settings → Export backup</b> regularly. The app reminds you after two weeks.</li><li><b>Import backup</b> restores a backup file and replaces what's in the app.</li><li><b>Export to Obsidian</b> saves your repertoire and the current week as a Markdown note.</li></ul>`],
+];
+function helpSheet(){
+  openSheet('How the app works',HELP.map(([t,b],i)=>`<details class="help"${i===0?' open':''}><summary>${t}<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="hb">${b}</div></details>`).join(''),{done:'',cancel:'Close'});
+}
 function simpleSheet(title,fields,onSave){
   openSheet(title,fields,{done:'Save',onDone:onSave});
 }
@@ -642,6 +671,7 @@ const ACT={
   prio:el=>{const p=getP(el.dataset.id);p.priority=el.dataset.v;refreshAuto();commit()},
   cday:el=>{const P=UI.plan,v=+el.dataset.v;P.cdays=P.cdays.includes(v)?P.cdays.filter(x=>x!==v):[...P.cdays,v];render()},
   settings:()=>settingsSheet(),
+  help:()=>helpSheet(),
   exportJSON:async()=>{const ok=await share(`practice-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');if(ok){S.lastBackup=today();save();const h=document.querySelector('#sb .label span');if(h)h.textContent='Last backup: '+fmtS(S.lastBackup);render()}},
   exportMD:async()=>{await share(`Practice ${today()}.md`,toMarkdown(),'text/markdown')},
   importJSON:()=>document.getElementById('importFile').click(),
