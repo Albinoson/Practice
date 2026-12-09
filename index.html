@@ -206,12 +206,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>flush());
 
 /* ---------- state ---------- */
-const DEFAULT=()=>({version:2,stageOrder2:true,v2:true,pieces:[],weeks:{},lastBackup:null,
+const DEFAULT=()=>({version:2,weekAfterLesson:true,stageOrder2:true,v2:true,pieces:[],weeks:{},lastBackup:null,
   settings:{lessonDay:3,warnDays:7,satLabel:'Counterpoint',chamberDays:[],
     sessions:[{label:'Technique',main:'auto',mainMin:40,maintMin:20},{label:'Bach',main:'auto',mainMin:40,maintMin:20},{label:'Beethoven',main:'auto',mainMin:60,maintMin:0}]}});
 let S=DEFAULT();
 const UI={tab:'today',piece:null,weekOff:0,plan:null,passage:null};
 function migrate(s){
+  if(!s.weekAfterLesson&&s.weeks){const ld=(s.settings&&s.settings.lessonDay!=null)?s.settings.lessonDay:3;const byDate={},saved={},goals={};
+    Object.values(s.weeks).forEach(w=>{(w.days||[]).forEach(d=>{byDate[d.date]=d;if(w.saved)saved[d.date]=true});if(w.goals&&w.goals.length){const k=startFor(addDays(w.start,1),ld);goals[k]=(goals[k]||[]).concat(w.goals)}});
+    const nw={};Object.keys(byDate).sort().forEach(dt=>{const k=startFor(dt,ld);const w=nw[k]=nw[k]||{start:k,days:[],goals:goals[k]||[],saved:false};w.days.push(byDate[dt]);if(saved[dt])w.saved=true});
+    Object.values(nw).forEach(w=>{if(w.days.length<7)w.partial=true});s.weeks=nw}
+  s.weekAfterLesson=true;
   if(!s.stageOrder2){(s.pieces||[]).forEach(p=>{if(p.stage===3)p.stage=4;else if(p.stage===4)p.stage=3})}s.stageOrder2=true;
   if(!s.v2){
     (s.pieces||[]).forEach(p=>{p.queue=p.queue||[];if(p.nextTask)p.queue.push({id:uid(),text:p.nextTask,done:false});delete p.nextTask});
@@ -236,8 +241,11 @@ const defaultFb=p=>p.priority==='maintain'?'Play-through':'Review and consolidat
 const fbText=p=>p.fallback||defaultFb(p);
 const nextUp=p=>{const q=openQ(p);if(q.length)return q[0].text;if(p.priority==='maintain'&&p.sections.length)return p.sections[p.rot%p.sections.length].name;return fbText(p)};
 function typeFor(p){return p.category==='chamber'?'chamber':p.priority==='maintain'?'maint':p.priority==='secondary'?'sec':'main'}
-function weekStartOf(s){let d=s;for(let i=0;i<7&&dow(d)!==S.settings.lessonDay;i++)d=addDays(d,-1);return d}
-function planTarget(){const t=today();if(dow(t)===S.settings.lessonDay)return t;let d=addDays(t,1);while(dow(d)!==S.settings.lessonDay)d=addDays(d,1);return d}
+const startFor=(s,ld)=>{let d=s;for(let i=0;i<7&&dow(d)!==(ld+1)%7;i++)d=addDays(d,-1);return d};
+function weekStartOf(s){return startFor(s,S.settings.lessonDay)}
+function lastLesson(s){let d=s;for(let i=0;i<7&&dow(d)!==S.settings.lessonDay;i++)d=addDays(d,-1);return d}
+const isCur=ws=>ws===weekStartOf(today());
+function planTarget(){return weekStartOf(addDays(today(),1))}
 function setQueue(p,text){
   const lines=String(text||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const old=openQ(p);const used=new Set();
@@ -490,7 +498,7 @@ function vWeek(){
   `<div class="seg" style="max-width:360px"><button class="${UI.weekOff===0?'on':''}" data-act="weekOff" data-v="0">This week</button><button class="${UI.weekOff===1?'on':''}" data-act="weekOff" data-v="1">Next week</button></div>`+
   grid(w.days,'week',ws)+`<div class="hint">Tap any session to change it. Tasks come from each piece's queue.</div>`+
   `<div class="group"><div class="label"><b>Goals this week</b></div><div class="card">${goals}<div class="row static"><input class="in" id="goalIn" placeholder="Add a goal" aria-label="New goal"><button class="pill" data-act="addGoal" data-ws="${ws}">Add</button></div></div></div>`+
-  (!tgtSaved?`<div><button class="btn primary" data-act="startPlan">Plan next week</button></div>`:'');
+  (!tgtSaved?`<div><button class="btn primary" data-act="startPlan">Plan ${isCur(planTarget())?'this':'next'} week</button></div>`:'');
 }
 
 /* Plan */
@@ -501,7 +509,7 @@ function vPlan(){
   if(cw){const ck=cw.days.filter(d=>d.date<=today()).flatMap(d=>d.sessions.flat().filter(CHECKABLE));const dn=ck.filter(x=>x.done).length;const ms=cw.days.filter(d=>d.date<today()).flatMap(d=>d.sessions.flat().filter(x=>CHECKABLE(x)&&!x.done)).length;
     stats=`<div class="group"><div class="label"><b>This week so far</b><span>${fmtW(cur)}</span></div><div class="card"><div class="row static"><div class="main t1">Tasks done</div><span class="trail">${dn} of ${ck.length}</span></div><div class="row static"><div class="main t1">Missed</div><span class="trail ${ms?'warn':''}">${ms}</span></div><div class="row static"><div class="main t1">Overdue pieces</div><span class="trail">${S.pieces.filter(overdue).length}</span></div></div></div>`}
   return head('After your lesson','Plan')+
-  `<div class="card pad stack"><div class="t2" style="margin:0">${tgt===today()?'This lesson-week':'Next lesson-week'}</div><div class="big">${fmtW(tgt)}</div><div class="t2">${w&&w.saved?'Planned. You can plan it again to change it.':'Not planned yet. It takes about five minutes.'}</div><div><button class="btn primary" data-act="startPlan">${w&&w.saved?'Plan again':'Plan next week'}</button></div></div>`+
+  `<div class="card pad stack"><div class="t2" style="margin:0">${isCur(tgt)?'This lesson-week':'Next lesson-week'}</div><div class="big">${fmtW(tgt)}</div><div class="t2">${w&&w.saved?'Planned. You can plan it again to change it.':'Not planned yet. It takes about five minutes.'}</div><div><button class="btn primary" data-act="startPlan">${w&&w.saved?'Plan again':isCur(tgt)?'Plan this week':'Plan next week'}</button></div></div>`+
   `<div class="card row static"><div class="main"><div class="t1">Summary for your teacher</div><div class="t2">What you worked on this lesson-week, in German, ready for WhatsApp</div></div><button class="pill" data-act="summary">Create</button></div>`+
   stats+`<div class="group"><div class="label"><b>Settings and help</b></div><div class="card"><button class="row" data-act="settings"><div class="main t1">Sessions, lesson day and backup</div>${CHEV}</button><button class="row" data-act="help"><div class="main t1">How the app works</div>${CHEV}</button></div></div>`;
 }
@@ -521,11 +529,11 @@ function vWizard(){
     body=`<div class="group"><div class="label"><b>Priorities</b><span>Focus: daily · Secondary: set times per week · Maintain: rotation</span></div><div class="card">${S.pieces.map(p=>`<div class="row static" style="flex-wrap:wrap;row-gap:10px"><div class="main t1" style="min-width:180px">${esc(pname(p))}</div><div class="seg" style="width:400px">${Object.keys(PRIO).map(k=>`<button class="${p.priority===k?'on':''}" data-act="prio" data-id="${p.id}" data-v="${k}">${PRIO[k]}</button>`).join('')}</div>${p.priority==='secondary'?`<div class="inline" style="width:100%;justify-content:flex-end"><span class="trail">${p.perWeek}× per week</span>${stepper('perWeek',p.id)}</div>`:''}</div>`).join('')||'<div class="empty">No pieces yet.</div>'}</div>${ss.want?`<div class="hint ${ss.want>ss.n?'warn':''}">Secondary pieces use ${Math.min(ss.want,ss.n)} of ${ss.n} short slots next week. ${ss.want>=ss.n?'Nothing is left for Maintain pieces.':`${ss.n-Math.min(ss.want,ss.n)} remain for Maintain pieces.`}</div>`:''}</div>`;
   }else if(st===3){
     if(!P.preview)P.preview=generateWeek(P.target);
-    const cnt={};P.preview.forEach(d=>d.sessions.flat().forEach(x=>{if(CHECKABLE(x)&&!x.custom&&x.pieceId)cnt[x.pieceId]=(cnt[x.pieceId]||0)+1}));
+    const cnt={},wk=isCur(P.target)?'left this week':'next week';P.preview.forEach(d=>d.date>=today()&&d.sessions.flat().forEach(x=>{if(CHECKABLE(x)&&!x.custom&&x.pieceId)cnt[x.pieceId]=(cnt[x.pieceId]||0)+1}));
     const grp=[['Focus',p=>p.priority==='focus'&&p.category!=='chamber'],['Secondary',p=>p.priority==='secondary'&&p.category!=='chamber'],['Maintain',p=>p.priority==='maintain'&&p.category!=='chamber'],['Chamber music',p=>p.category==='chamber'&&p.priority!=='dormant']];
     body=`<div class="hint" style="padding:0 4px">One task per line, in order. Each session takes the next one. Unfinished tasks come back in the next session.</div>`+grp.map(([name,f])=>{const list=S.pieces.filter(f);if(!list.length)return '';
       return `<div class="group"><div class="label"><b>${name}</b></div><div class="card pad stack">${list.map(p=>{const n=cnt[p.id]||0;const v=P.q[p.id]??openQ(p).map(i=>i.text).join('\n');
-        return `<div class="field"><label for="q-${p.id}" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(pname(p))}</span><span>${n} session${n===1?'':'s'} next week</span></label><textarea class="in" id="q-${p.id}" data-bind="q.${p.id}" rows="${Math.max(3,Math.min(8,v.split('\n').length+1))}" style="min-height:0" placeholder="${p.priority==='maintain'?(p.sections.length?'Leave empty to rotate through the sections':'e.g. Play-through, then work on what was shaky'):'e.g. I. Bars 48–76 hands separate, ♩ = 80'}">${esc(v)}</textarea></div>`}).join('')}</div></div>`}).join('');
+        return `<div class="field"><label for="q-${p.id}" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(pname(p))}</span><span>${n} session${n===1?'':'s'} ${wk}</span></label><textarea class="in" id="q-${p.id}" data-bind="q.${p.id}" rows="${Math.max(3,Math.min(8,v.split('\n').length+1))}" style="min-height:0" placeholder="${p.priority==='maintain'?(p.sections.length?'Leave empty to rotate through the sections':'e.g. Play-through, then work on what was shaky'):'e.g. I. Bars 48–76 hands separate, ♩ = 80'}">${esc(v)}</textarea></div>`}).join('')}</div></div>`}).join('');
   }else if(st===4){
     const list=S.pieces.filter(p=>(p.priority==='maintain'||p.priority==='secondary')&&p.category!=='chamber').sort((a,b)=>sinceOf(b)-sinceOf(a));
     body=`<div class="group"><div class="label"><b>Secondary and Maintain pieces</b><span>Least recently played come first</span></div><div class="card">${list.map(p=>`<div class="row static" style="flex-wrap:wrap"><div class="main" style="min-width:200px"><div class="t1">${esc(pname(p))}</div><div class="t2 ${overdue(p)?'warn':''}">${PRIO[p.priority]} · last played: ${esc(sinceTxt(p).toLowerCase())}</div></div><div class="seg" style="width:240px"><button class="on">Keep</button><button data-act="prio" data-id="${p.id}" data-v="dormant">Make dormant</button></div></div>`).join('')||'<div class="empty">No Secondary or Maintain pieces.</div>'}</div></div>`;
@@ -537,7 +545,7 @@ function vWizard(){
     const ss=slotStats();
     body=`<div class="group"><div class="label"><b>Day by day</b><span>Tap a session to change it</span></div>${grid(P.draft,'draft',P.target)}<div class="hint">Built from your task queues, Secondary pieces and the maintenance rotation.${ss.want>ss.n?' Secondary pieces want more sessions than there are short slots.':''}</div></div>`;
   }
-  return head(`After your lesson · ${fmtW(P.target)}`,'Plan next week',`<button class="link" data-act="cancelPlan">Cancel</button>`)+stepsBar+
+  return head(`After your lesson · ${fmtW(P.target)}`,`Plan ${isCur(P.target)?'this':'next'} week`,`<button class="link" data-act="cancelPlan">Cancel</button>`)+stepsBar+
   `<div class="label" style="padding:0"><b style="font-size:20px">Step ${st} · ${STEPN[st-1]}</b></div>`+body+
   `<div class="actions">${st>1?'<button class="btn" data-act="planStep" data-v="-1">Back</button>':''}<button class="btn primary" data-act="planStep" data-v="1">${st===6?'Save week':'Continue'}</button></div>`;
 }
@@ -545,7 +553,7 @@ function commitStep(st){
   const P=UI.plan;
   if(st===1){
     if(S.weeks[P.reviewWeek])S.weeks[P.reviewWeek].review=P.review;
-    const ld=weekStartOf(today());
+    const ld=lastLesson(today());
     Object.entries(P.fb).forEach(([id,txt])=>{const p=getP(id);if(!p)return;txt=txt.trim();const nid=P.noteIds[id];
       const ex=nid&&p.notes.find(n=>n.id===nid);
       if(ex){if(txt)ex.text=txt;else p.notes=p.notes.filter(n=>n.id!==nid)}
@@ -556,14 +564,13 @@ function commitStep(st){
 }
 function buildDraft(){
   const P=UI.plan,g=generateWeek(P.target),ex=S.weeks[P.target],t=today();
-  if(ex)g.forEach((d,i)=>{const e=ex.days[i];if(e&&e.date<=t&&e.sessions.flat().some(x=>x.done))g[i]=clone(e)});
+  if(ex)g.forEach((d,i)=>{const e=ex.days[i];if(e&&(e.date<t||(e.date===t&&e.sessions.flat().some(x=>x.done))))g[i]=clone(e)});
   P.draft=g;
 }
 
 /* ---------- teacher summary (German) ---------- */
 function teacherSummary(){
-  const t=today(),rs=dow(t)===S.settings.lessonDay?addDays(t,-7):weekStartOf(t);
-  const end=addDays(rs,6)<t?addDays(rs,6):(dow(t)===S.settings.lessonDay?addDays(t,-1):t);
+  const t=today(),rs=weekStartOf(t),end=t;
   const w=S.weeks[rs];
   const days=w?w.days.filter(d=>d.date<=end):[];
   let planned=0,doneS=0;const per={};
@@ -689,14 +696,14 @@ function simpleSheet(title,fields,onSave){openSheet(title,fields,{done:'Save',on
 const HELP=[
 ['The idea',`<p>The app answers one question every time you sit down: <b>what exactly do I practise now?</b> You give it your pieces, a priority for each, and a short list of tasks per piece.</p>
 <ul><li><b>Focus</b> pieces get time every day. Each session has one main Focus piece.</li><li><b>Secondary</b> pieces are ones you're learning with less urgency. They get a set number of short sessions per week.</li><li><b>Maintain</b> pieces rotate through the remaining short slots, so nothing you've learned fades.</li><li><b>Dormant</b> pieces are parked and never scheduled.</li></ul>
-<p>The week runs from lesson to lesson, so your plan starts on your lesson day.</p>`],
+<p>The week runs from the day after your lesson up to and including your next lesson day. Plan it after the lesson, or any time during the week to plan the rest of it.</p>`],
 ['Task queues',`<p>Every piece has a <b>task queue</b>: a list of concrete tasks in order, e.g. "I. Bars 48–76 hands separate, ♩ = 80".</p>
 <ul><li>Each session of that piece takes the <b>next task</b> in the queue.</li><li>If you don't tick a task off, it <b>comes back in the next session</b> and everything else moves back by one.</li><li>When the queue is empty, sessions use the piece's fallback ("When the queue is empty"). Maintain pieces with sections rotate through the sections instead.</li><li>Edit a queue on the piece's page, from a task on Today, or in planning step 3.</li></ul>`],
 ['Getting started',`<ol><li>In <b>Repertoire</b>, tap <b>+</b> and add each piece: composer, title, category, priority.</li><li>Write a few tasks into its <b>queue</b>, one per line.</li><li>For Secondary pieces, set <b>sessions per week</b>.</li><li>For Maintain pieces, add <b>sections</b> (movements or parts) if you want them rotated.</li><li>Open <b>Settings</b> (gear on Today) to name your three sessions, pick their main pieces and set the minutes. "Automatic" assigns your Focus pieces in order, technique first. The short slot is where Secondary and Maintain pieces go.</li><li>Check your <b>lesson day</b> in Settings.</li></ol>
 <p>Until you plan your first week, Today shows a suggested plan.</p>`],
 ['Today',`<ul><li>Tap the <b>circle</b> to tick a task off. That task is done in the piece's queue, and the next session gets the next one.</li><li>Tap the <b>task text</b> to change this session's task, edit the queue, add a note or log a tempo.</li><li><b>Needs attention</b> lists pieces you haven't played for too long. <b>Add to today</b> puts one into a session.</li><li>On <b>Saturday</b>, the make-up session gives time to the pieces that missed the most sessions this week.</li></ul>`],
 ['Week',`<ul><li>The grid shows each day's three sessions with the task each one will get. A filled check means done, an orange cross means missed.</li><li>Switch between <b>This week</b> and <b>Next week</b> at the top.</li><li>Tap any session to change it: pick a piece, set minutes, add or remove tasks, or reset it to the suggestion. Leave the text empty to use the queue; typed text is for that session only.</li><li>Add your own <b>goals</b> for the week at the bottom.</li></ul>`],
-['Planning after your lesson',`<p>Start it from the <b>Plan</b> tab. Your weekly planning reminder is the cue. It takes about five minutes.</p>
+['Planning after your lesson',`<p>Start it from the <b>Plan</b> tab. Your weekly planning reminder is the cue. It takes about five minutes. On your lesson day it plans the coming week; on any other day it plans the rest of the current week, and days already practised stay as they are.</p>
 <ol><li><b>Lesson feedback.</b> What your teacher said, per piece. It's saved to the piece's notes.</li><li><b>Priorities.</b> Move pieces between Focus, Secondary, Maintain and Dormant, and set how often Secondary pieces come up.</li><li><b>Tasks for the week.</b> Write each piece's queue. The app shows how many sessions each piece gets next week.</li><li><b>Overdue pieces.</b> Keep them, or park them.</li><li><b>Chamber music.</b> Choose the days for chamber work.</li><li><b>Day by day.</b> Check the week and tap any session to change it. <b>Save week</b> makes it your plan.</li></ol>`],
 ['Summary for your teacher',`<ul><li>In the <b>Plan</b> tab, tap <b>Create</b> next to "Summary for your teacher".</li><li>It covers the lesson-week that's ending: how many sessions you did, the pieces you worked on most with the tasks you finished, tempo progress, and trouble spots that are still open.</li><li>It's in German and formatted for WhatsApp. Edit it if you like, then <b>Copy</b> and paste it into the chat.</li></ul>`],
 ['How the short slots work',`<ul><li>Sessions with a short slot (20 minutes by default) give it to Secondary and Maintain pieces.</li><li><b>Secondary</b> pieces are placed first, spread over the week, as many times as you set.</li><li><b>Maintain</b> pieces get the rest. Each slot goes to the one played least recently.</li><li>Sunday's first session is a <b>full run-through</b> of the most overdue Maintain piece.</li><li>On chamber days, the first short slot goes to chamber music.</li><li>A piece turns <b>orange</b> after the warning time (7 days by default, adjustable per piece) and <b>red</b> after twice that.</li></ul>`],
@@ -771,7 +778,7 @@ const ACT={
   goal:el=>{const g=S.weeks[el.dataset.ws].goals.find(x=>x.id===el.dataset.g);g.done=!g.done;commit()},
   delGoal:el=>{const w=S.weeks[el.dataset.ws];w.goals=w.goals.filter(x=>x.id!==el.dataset.g);commit()},
   addGoal:el=>{const v=val('goalIn').trim();if(!v)return;S.weeks[el.dataset.ws].goals.push({id:uid(),text:v,done:false});commit()},
-  startPlan:()=>{const tgt=planTarget(),t=today();const rw=dow(t)===S.settings.lessonDay?addDays(t,-7):weekStartOf(t);
+  startPlan:()=>{const tgt=planTarget(),t=today();const rw=dow(t)===S.settings.lessonDay?weekStartOf(t):addDays(weekStartOf(t),-7);
     UI.plan={step:1,target:tgt,reviewWeek:rw,review:S.weeks[rw]?.review||'',fb:{},noteIds:{},q:{},cdays:S.settings.chamberDays.slice(),draft:null,preview:null};UI.tab='plan';render();scrollTo(0,0)},
   cancelPlan:()=>{UI.plan=null;render()},
   planStep:el=>{const P=UI.plan,d=+el.dataset.v;
@@ -812,6 +819,7 @@ document.getElementById('importFile').addEventListener('change',async e=>{const 
 (async()=>{
   const d=await load();S=d?migrate(d):DEFAULT();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  Object.values(S.weeks).forEach(w=>{if(!w.partial)return;const g=generateWeek(w.start);w.days=g.map(gd=>w.days.find(d=>d.date===gd.date)||(gd.date<today()?{date:gd.date,sessions:[[T('free')],[T('free')],[T('free')]]}:gd));delete w.partial});
   ensureWeek(weekStartOf(today()));refreshAuto();render();save();
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
